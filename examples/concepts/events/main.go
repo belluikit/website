@@ -54,7 +54,16 @@ func (p *pad) Dragged(e *event.DragEvent) { p.log(fmt.Sprintf("Dragged by %v", e
 func (p *pad) DragEnd()                   { p.log("DragEnd") }
 
 // event.Scrollable: a mouse wheel or touchpad scroll.
-func (p *pad) Scrolled(e *event.ScrollEvent) { p.log(fmt.Sprintf("Scrolled %v", e.Scrolled)) }
+func (p *pad) Scrolled(e *event.ScrollEvent) {
+	p.log(fmt.Sprintf("Scrolled %v, phase %d", e.Scrolled, e.Phase))
+}
+
+// event.ScrollEnder: the fingers of a touchpad scroll lift.
+func (p *pad) ScrollEnded() { p.log("ScrollEnded") }
+
+// event.Pinchable: two fingers, or a trackpad, pinch.
+func (p *pad) Pinched(e *event.PinchEvent) { p.log(fmt.Sprintf("Pinched by %.2f", e.Scale)) }
+func (p *pad) PinchEnded()                 { p.log("PinchEnded") }
 
 //docs:end pad
 
