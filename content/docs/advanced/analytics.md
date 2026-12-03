@@ -47,7 +47,9 @@ While the tracker is disabled:
   fingerprint or an install ID.
 
 Turning it off again with `SetEnabled(false)` drops the queue and deletes the
-copy on disk. A real app should save the user's choice with its other
+copy on disk. It waits for a write already under way, so no event the user
+opted out of is saved after it returns. If the copy cannot be deleted, the
+error is logged. A real app should save the user's choice with its other
 preferences and call `SetEnabled` with it at startup.
 
 ## Record events
@@ -96,10 +98,14 @@ The tracker waits before trying again, doubling the wait each time from
 5 seconds up to 10 minutes, with some randomness (`WithBackoff`). Being offline
 is normal and is not reported as an error.
 
-The queue is saved to disk after every change, so events survive the app
-being killed. They are sent, oldest first, the next time the tracker is
-enabled. The saved queue holds at most 1000 events (`WithMaxSpool`); beyond
-that the oldest are dropped.
+The queue is also saved to disk, so events survive the app being killed.
+They are sent, oldest first, the next time the tracker is enabled. `Track`
+does not wait for the disk: the queue is saved in the background, and one
+write covers every event tracked while the one before it ran. So a crash can
+lose the events tracked since the last write. `Flush`, `Close` and the app
+going to the background return only once the whole queue is on disk. The
+saved queue holds at most 1000 events (`WithMaxSpool`); beyond that the
+oldest are dropped.
 
 {{< callout type="info" >}}
 Create the tracker after `app.New()`. The queue is saved in the app's
