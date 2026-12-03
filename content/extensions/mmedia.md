@@ -108,7 +108,73 @@ There are two ways to open media, and they are not interchangeable:
 `WithScrubPreview` shows a thumbnail of the frame under the pointer while it
 hovers over the seek bar. It opens the media a second time, so it works with
 the URL form, or with an `*os.File` passed to the reader form, and the
-constructor returns an error if you ask for it with any other reader.
+constructor returns an error if you ask for it with any other reader. A source
+with no duration, such as a camera or a live stream, gets no preview, and
+neither does a file from a server that
+[ignores Range requests](#servers-that-ignore-range). Neither is an error.
+
+### Files on the network
+
+To seek in an http or https file, the URL constructors ask the server for just
+the part they need, with a Range request. A connection that drops or stalls
+for a few seconds is picked up again from where it stopped.
+
+Normally FFmpeg decides how far ahead a network file is fetched, and it cannot
+be told to fetch more or less. `WithNetworkBuffer` reads an http or https
+file through Go instead, on every platform, and fetches it as far ahead as a
+[`NetworkBuffer`](https://pkg.go.dev/github.com/belluikit/bellui/x/mmedia#NetworkBuffer)
+says. `SetNetworkBuffer` changes that while it plays, so an app can fetch less
+on a metered network. `x/mmedia` does not look at what kind of network it is
+on; your app decides.
+
+{{< example file="extensions/mmedia/network/main.go" region="network" >}}
+
+| Field | How much is fetched | Default |
+| --- | --- | --- |
+| `Prefetch` | Before playback first starts. | 15 seconds, or `Ahead` if that is less |
+| `Ahead` | Ahead of playback once it has started, also while it is paused. | 90 seconds, which rides out a gap of about 40 seconds in the network |
+| `MaxBytes` | The most fetched ahead, however long the times are. It is also about the most memory the buffer takes. | 4 MiB |
+
+A field left at zero takes its default. The times are turned into bytes by
+the file's average bitrate, and a file that does not say how long it plays is
+fetched `MaxBytes` ahead. The least a buffer holds is 256 KiB, whatever you
+ask for. Setting less than is already fetched takes nothing back: fetching
+waits until playback has used it up. `SetNetworkBuffer` can be called from any
+goroutine.
+
+`WithNetworkBuffer` changes nothing for an HLS playlist, a stream the server
+gives no length for, such as a radio station, or a local file. FFmpeg keeps
+reading those, and `SetNetworkBuffer` returns `ErrNoNetworkBuffer` for them.
+The reader constructors, which have no URL to fetch, refuse the option with an
+error. The scrub preview is not fetched ahead. Reading through Go uses the
+system's certificates and the proxy settings of `http.DefaultTransport`.
+
+On Android every https file is already read through Go, fetched as the zero
+`NetworkBuffer` says, and `SetNetworkBuffer` works on it without the option.
+
+A live stream that drops is reported through `WithOnError`. On Android, a
+live https stream that drops is picked up again at the point the station has
+reached.
+
+#### Servers that ignore Range
+
+Some web servers send the whole file whatever part of it is asked for. A file
+from such a server still plays, with these differences:
+
+- A seek forward reads the file up to the target, and a seek back downloads it
+  again from its start. Both land where they should, but they take longer and
+  cost data.
+- Ogg Opus and MPEG-TS files have no duration. The controls show them as live,
+  with the seek bar disabled. `Seek` from code and playing again still work.
+- A fragmented MP4 has its whole duration when its index says it, and none
+  otherwise.
+- An MP4 whose index comes after its media is downloaded whole before it
+  plays. One with its index first, as `ffmpeg -movflags +faststart` writes it,
+  plays at once.
+- `WithScrubPreview` shows no preview.
+
+To find out what a server does, opening an http or https URL through FFmpeg
+makes one extra request to the server beside FFmpeg's own.
 
 ### Options
 
@@ -120,6 +186,8 @@ Every constructor takes the same options:
 | `WithLoop()` | Start again from the beginning at the end. |
 | `WithVolume(v)` | Initial volume, from 0.0 to 1.0. |
 | `WithScrubPreview()` | Preview frames on the seek bar, as above. |
+| `WithNetworkBuffer(nb)` | Fetch an http or https file as far ahead as `nb` says; see [Files on the network](#files-on-the-network). Only for the URL constructors and `NewAudioPlaybackLayers`. |
+| `WithoutAudio()` | Open a video without its sound track. The audio device is not opened, and the picture is paced by the video alone. Only for the video constructors: the audio and capture constructors return an error, and so does media with no video. |
 | `WithOnTimeUpdate(fn)` | Called with the current position and the duration: every 100 ms while playing, and once on each pause, each seek and at the end. Nothing arrives while paused. |
 | `WithOnSeek(fn)` | Called once for every seek, with the position before and after it. |
 | `WithOnEnd(fn)` | Called when playback reaches the end. |
@@ -142,10 +210,23 @@ goroutine, not the UI thread. `WithOnSeek` runs on the goroutine that called
 widgets in `bellui.Do`, as the examples do.
 {{< /callout >}}
 
+`WithoutAudio` suits a clip shown muted beside other sound: no second audio
+output is opened, and it plays where the device will not open.
+`WithVolume(0)` only silences the track, and the player still fails if the
+device will not open.
+
 From code, `Play`, `Pause`, `Stop`, `Seek`, `SetVolume` and `SetLoop` control
 playback, and `CurrentTime`, `Duration`, `IsPlaying` and `VideoSize` report on
 it. `Stats` returns frame counts and how far the picture is from the sound,
 which is useful when diagnosing stutter.
+
+`CurrentTime` is the position the listener hears. The sound device plays
+what it is given a little later, and `CurrentTime` takes that delay off, so a
+highlight shown at it, a karaoke word say, keeps time with the sound. A
+video's picture follows the same clock. `OutputDelay` reports the delay, as
+the platform gives it. Over Bluetooth it is often 100 to 300 ms or more, and it
+varies by headset. Windows does not report it: there `OutputDelay` is zero and
+`CurrentTime` is ahead of the sound by the delay.
 
 ## Audio only, video only
 
@@ -158,6 +239,13 @@ reverse: a picture without controls, for when you build your own.
 `NewTransportControls` gives you the control bar on its own, to drive a player
 of your own design through its `OnPlay`, `OnPause`, `OnSeek` and `OnVolume`
 fields.
+
+`AudioPlayer` and `TransportControls` have `Disable`, `Enable` and `Disabled`.
+Disabled, the buttons and the seek and volume bars take no input and look
+disabled, and a scrub preview that is showing is taken down. Playback you drive
+from code goes on: `Play`, `Pause`, `Seek` and `SetVolume` still work, and the
+seek bar and the time still follow the position. `VideoPlayer` has no
+controls, so it has nothing to disable.
 
 ### Playback that outlives a screen
 
@@ -180,6 +268,37 @@ visualizer.
 
 The `WithOnTimeUpdate`, `WithOnEnd` and `WithOnError` callbacks of an
 `AudioPlayback` must not wait for its `Stop` or `Close`: that deadlocks.
+
+### Several files as one song
+
+`NewAudioPlaybackLayers` plays several files in step as one `AudioPlayback`,
+each at its own volume: a song's instrumental and its vocal track, say.
+
+{{< example file="extensions/mmedia/layers/main.go" region="layers" >}}
+
+Each [`Layer`](https://pkg.go.dev/github.com/belluikit/bellui/x/mmedia#Layer)
+has a `Name`, a `URL` or a `Reader`, and the `Volume` it starts at. A layer
+with no `Volume` is silent until you raise it.
+
+- It is one playback. One position, `Seek`, `Pause`, `Level` and end cover
+  every layer, and the device plays them as one sound.
+- The first layer is the song. The playback is as long as it is, a shorter
+  layer goes silent at its end, and a longer one is cut.
+- A seek lands every layer on the same sample, whatever their formats. A layer
+  whose network read stalls holds the others, so they go on together.
+- A layer that cannot be opened fails the call. One that fails later stops the
+  playback, and `WithOnError` names the layer.
+- `SetLayerVolume` changes a layer's volume as it plays, without a click. The
+  change is heard once the device has played what it already holds, 150 to
+  300 ms later. `SetVolume` applies on top, and `LayerVolume` reads a layer's
+  volume back.
+
+Each layer starts at its own first sample. An MP3 with a LAME header and an
+MP4 or M4A file say how much silence their encoder added at the start, and
+FFmpeg removes it, so such files line up whatever their format. A file that
+does not say starts that much late: 25 ms for an MP3 with no LAME header, and
+23 ms for raw AAC (`.aac`), at 44.1 kHz. Layers made by the same encoder start
+alike, so they line up with each other either way.
 
 ## Subtitles
 
