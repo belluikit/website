@@ -24,7 +24,7 @@ Here is a manifest with the fields most apps use:
 | `version` | The version, as `x`, `x.y` or `x.y.z`. |
 | `build` | A build number that increases with every package. |
 | `icon` | The icon file, relative to the manifest. See [App icons](../icons/). |
-| `file_associations` | Document types the app opens, each with `extensions`, `mime_type`, `description`, `role` and `icon`. |
+| `file_associations` | Document types the app opens, each with `extensions`, `mime_type`, `description`, `role` and `icon`. Linux, BSD, Android and iOS find the app by `mime_type`, so packages for them leave out an association without one, and packaging names each one it leaves out. An app with its own `AndroidManifest.xml`, or with `CFBundleDocumentTypes` in `ios/Info.plist`, declares its document types itself and is not warned for that platform. |
 | `url_schemes` | Custom URL schemes the app handles, such as `myapp` for `myapp://…` links. |
 | `ios_usage_descriptions` | The text iOS shows when the app asks for a permission, keyed by the `Info.plist` name, for example `NSCameraUsageDescription`. The macOS bundle uses the same entries. |
 | `associated_domains` | Domains whose links should open the app (iOS Universal Links). |
@@ -35,7 +35,7 @@ Here is a manifest with the fields most apps use:
 | --- | --- |
 | `website`, `description` | Descriptive text about the app. |
 | `development`, `release` | Your own key–value settings. The app sees one set or the other, depending on how it was built. |
-| `linux_and_bsd` | Desktop entry details: `generic_name`, `categories`, `comment`, `keywords` and `exec_params`. |
+| `linux_and_bsd` | Desktop entry details: `generic_name`, `categories`, `comment`, `keywords` and `exec_params`. Also `cef_locales`, the [web engine languages](/docs/advanced/webview/#shipping-on-linux) a Linux app that uses a web view ships. |
 | `adaptive_icon` | Android adaptive icon layers: `foreground`, `background` and `monochrome`. |
 | `languages` | The languages the app is translated into. |
 | `source` | `repo` and `dir` of the app's source code, written into the Linux desktop entry. |

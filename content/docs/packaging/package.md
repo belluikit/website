@@ -31,8 +31,8 @@ Useful flags:
 - `--release` builds an optimised, non-debuggable package. It is still signed
   with a development key on Android, so you can install it directly. For a
   store submission use [`bellui release`](../release/).
-- `--tags` passes Go build tags, for example `--tags gl` for the
-  [OpenGL renderer](/develop/rendering/).
+- `--tags` passes Go build tags, for example `--tags iossimulator` for the
+  iOS Simulator.
 - `--exe` wraps an executable you built yourself instead of building one
   (desktop and web only).
 - `--src` packages a different folder than the current one (not for mobile).
@@ -62,7 +62,7 @@ puts them in the package:
 
 The executable is pointed at the copies, so it no longer looks in your Go
 module cache. `bellui release` signs the macOS libraries with the app's
-certificate and puts the Windows DLLs in the MSIX. A build with
+certificate and puts the Windows DLLs in the `.appx` package. A build with
 `--tags goffmpeg_novideo` carries only the audio libraries. On Android and
 iOS, a library of the same name in `android/libs` or `ios/Frameworks` is an
 error.
