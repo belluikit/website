@@ -24,11 +24,11 @@ into a polygon. Use it to compare a few items across the same measures.
 with a `Name` and a `Max`. With `Max` at 0 the spoke's maximum is the largest
 value on it. `Data` has one row per item and one value per indicator; a row
 with fewer values than indicators is skipped. `ShowArea` fills the polygons,
-with `Opacity` as the fill's opacity (default 0.3).
+with `Opacity` as the fill's opacity (default 0.3). Polygons take their
+colours from the built-in palette, one per row.
 
-The fill is drawn as a fan of lines from the centre, so it looks striped rather
-than solid. Polygons take their colours from the built-in palette, and
-`DataNames` is not used for drawing.
+`DataNames` names the rows. The legend then lists the rows in place of the
+series, and a click on a row's entry hides or shows that polygon.
 
 ## Gauge
 
@@ -108,7 +108,8 @@ where a column of items reads better than a solid bar.
 {{< example file="extensions/charts/series/pictorial/main.go" region="pictorial" >}}
 
 `SymbolSize` is the size of one symbol (default 12), and the number of symbols
-follows the bar's height. With `Symbol: series.SymbolCircle` the bar is a
+follows the bar's length. With a category Y axis and a value X axis, the bars
+lie along the X axis, like [horizontal bars](../basic/#horizontal-bars). With `Symbol: series.SymbolCircle` the bar is a
 column of circles; any other symbol draws a column of rounded bars instead.
 `Color` overrides the palette colour.
 
@@ -124,8 +125,13 @@ points stand out, here alerts over ordinary readings.
 
 `Data` stores x, y pairs flat, like a scatter series. `SymbolSize` sets the
 point size (default 8), and `RippleScale` the size of the ring relative to the
-point (default 2.5). The ring grows during the chart's entrance animation and
-then stays still: it does not pulse.
+point (default 2.5).
+
+By default the ring grows during the chart's entrance animation and then
+stands still. Set `AnimateRipple` to make the rings grow out of their points
+and fade, over and over, while the chart is on screen. That redraws the window
+on every frame, so it is off by default. The rings also stand still when the
+user has turned animations off.
 
 ## Custom
 

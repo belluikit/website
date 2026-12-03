@@ -28,6 +28,9 @@ reach `Min` and `Max`.
 (default 0.5). `Color` sets the box colour. The median line is always white
 and the whiskers always light grey.
 
+With a category Y axis and a value X axis, the boxes lie along the X axis, one
+per category of the Y axis, like [horizontal bars](../basic/#horizontal-bars).
+
 ## Heatmap
 
 A [`HeatmapSeries`](https://pkg.go.dev/github.com/belluikit/bellui/x/charts/series#HeatmapSeries)
@@ -49,7 +52,9 @@ The main fields:
   [`HeatmapColorStop`](https://pkg.go.dev/github.com/belluikit/bellui/x/charts/series#HeatmapColorStop)
   maps a position from 0 to 1 in that range to a colour, and colours in
   between are blended. Without stops the scale runs from deep blue through
-  yellow to deep red.
+  yellow to deep red, unless the option has a
+  [`VisualMap`](../interactive/#colours-by-value), which then colours the
+  cells.
 
 The heatmap fills the plot area and draws no axes. `XLabels` name the columns
 and are written under the grid; when they do not all fit, only every few are
@@ -72,7 +77,8 @@ has `Open`, `High`, `Low` and `Close`, one per category. The body runs from
 open to close and the wick from low to high. A candle whose close is at or
 above its open uses `UpColor` (green by default); any other uses `DownColor`
 (red by default). `BarWidth` is the body width as a fraction of the space per
-category (default 0.6).
+category (default 0.6). With a category Y axis and a value X axis, the candles
+lie along the X axis, like [horizontal bars](../basic/#horizontal-bars).
 
 A candlestick series shares the axes with other cartesian series, so an
 indicator such as a moving average is just a `LineSeries` in the same option.

@@ -6,8 +6,9 @@ weight: 1
 
 These are the series most charts are made of. Line, bar and scatter series
 are drawn on the chart's axes and can be mixed in one chart. A pie needs no
-axes. Every example on this page is a complete program; the parts shown are
-the `Option` passed to `chart.New`.
+axes. Bars can also lie along the X axis, with the categories on the Y axis:
+see [Horizontal bars](#horizontal-bars). Every example on this page is a
+complete program; the parts shown are the `Option` passed to `chart.New`.
 
 ## Line
 
@@ -23,11 +24,16 @@ The main fields:
 
 - `Data` holds one value per category. `math.NaN()` marks a missing value: the
   line breaks there. With `ConnectNulls` set, the gap is bridged with a dashed
-  segment instead.
-- `Symbol` and `SymbolSize` put a marker on each point (default size 6).
-  Markers are drawn only while the line has 200 points or fewer.
+  segment instead. A series whose values are all missing, or that has none
+  yet, draws nothing and leaves the axes to the other series.
+- `Symbol` and `SymbolSize` put a marker on each point (default size 6):
+  `SymbolCircle`, `SymbolRect` (a square), `SymbolTriangle` (pointing up) or
+  `SymbolDiamond`. Markers are drawn only while the line has 200 points or
+  fewer.
+- `Smooth` draws a curve through the points instead of straight segments.
 - `Step` draws a staircase instead of slopes: `StepStart`, `StepMiddle` or
-  `StepEnd` says where in each interval the line jumps.
+  `StepEnd` says where in each interval the line jumps. When both are set,
+  `Step` wins over `Smooth`.
 - `LineStyle` sets `Color`, `Width` (default 2) and `Dash`, a pattern of dash
   and gap lengths in pixels: `{6, 4}` draws 6 px dashes with 4 px gaps.
 - `Stack` stacks the line on top of other series with the same stack name.
@@ -38,33 +44,23 @@ is drawn, with the LTTB algorithm, which keeps the shape of the curve.
 `AppendValues`, or `AppendData` on the chart, adds points without rebuilding
 the option (see [Live data](../#live-data)).
 
-{{< callout type="warning" >}}
-`Smooth` has no effect yet: lines are always drawn with straight segments. `SymbolTriangle` and `SymbolDiamond` are
-drawn as squares, the same as `SymbolRect`.
-{{< /callout >}}
-
 ## Area
 
 An area chart is a line series with an
 [`AreaStyle`](https://pkg.go.dev/github.com/belluikit/bellui/x/charts/series#AreaStyle).
 The fill shows volume under the line, such as load or traffic over a day.
 
-{{< screenshot name="charts-area" alt="An area chart of CPU load over 24 hours; the fill under the line has a stepped top edge" >}}
+{{< screenshot name="charts-area" alt="An area chart of CPU load over 24 hours, filled under the line" >}}
 
 {{< example file="extensions/charts/series/area/main.go" region="area" >}}
 
+The fill follows the line, curves and steps included, down to zero on the Y
+axis. A line with a `Stack` is filled down to the series it is stacked on,
+so stacked areas sit on top of each other. Where the line has a gap, the fill
+has one too.
+
 `AreaStyle.Opacity` sets how transparent the fill is (default 0.3), and
 `AreaStyle.Color` overrides the line's colour for the fill.
-
-{{< callout type="warning" >}}
-The area fill does not render correctly yet. It is drawn as one
-rectangle per segment, from the higher of the segment's two points down to the
-bottom of the plot. The top of the fill is therefore a staircase that pokes
-above the line wherever the line slopes, as the screenshot shows. The fill
-always reaches the bottom of the plot rather than zero, so stacked areas
-overlap each other instead of sitting on top of one another. Stacked lines
-without a fill are drawn correctly.
-{{< /callout >}}
 
 ## Bar
 
@@ -78,8 +74,8 @@ draws one bar per category. Use it to compare amounts between categories.
 The main fields:
 
 - `Data` holds one value per category. Negative values grow down from zero.
-- `BarWidth` is the bar's width as a fraction of the space per category
-  (default 0.6).
+- `BarWidth` is the bar's width as a fraction of the space per category. Left
+  at 0, the bar series side by side in a category share 0.6 of its width.
 - `CornerRadius` rounds the corners. `BorderColor` and `BorderWidth` add an
   outline. `Color` overrides the palette colour.
 - `Stack` stacks bars with the same stack name, as in the
@@ -87,11 +83,46 @@ The main fields:
 
 `AppendValues` adds bars in place, like the line series.
 
-{{< callout type="warning" >}}
-There are no grouped bars yet. Two bar series in one chart without a common
-`Stack` are drawn at the same position, so the later one covers the earlier
-one. `BarGap` is declared but has no effect.
-{{< /callout >}}
+### Bars side by side
+
+Bar series without a shared `Stack` stand side by side in each category, in
+the order of `Option.Series`. A stack takes one place, as a single bar does.
+The bars keep their width when one series has fewer values than another.
+
+{{< example file="extensions/charts/series/groupedbar/main.go" region="grouped" >}}
+
+- `BarGap` is the space between the bars of a category, as a fraction of a
+  bar's width. 0 puts them edge to edge. A negative gap makes them overlap,
+  and `BarGap: -1` draws them on top of each other, each centred on the
+  category. The last bar series that sets a gap sets it for the whole chart.
+- Bars that together would be wider than their category are narrowed to fit
+  it.
+- A series the user hides in the legend leaves its place to the others.
+
+`Option.Decal` draws a pattern over the bars of each series, and over its
+swatch in the legend, so that readers who cannot tell the colours apart can
+still tell the series apart. `Patterns` has one
+[`DecalPattern`](https://pkg.go.dev/github.com/belluikit/bellui/x/charts/component#DecalPattern)
+per series, in order, and starts over when there are more series. Pie slices
+take a pattern each in the same way.
+
+### Horizontal bars
+
+With a category Y axis and a value X axis, a bar series lies along the X axis:
+one bar per category of the Y axis, centred on its label. The first category
+is at the bottom.
+
+{{< example file="extensions/charts/series/hbar/main.go" region="hbar" >}}
+
+Everything else works as for upright bars: stacks, bars side by side, `Inverse`
+axes, zoom, tooltips and the entrance animation. Line, pictorial, box plot and
+candlestick series on the same axes lie along the X axis too, so you can mix
+them. Scatter points keep their own X and Y.
+
+In a hit, such as the one a click handler or a tooltip formatter receives, `X`
+is still the category and `Y` the value. The axis tooltip
+(`TooltipTriggerAxis`) lists the series in the row under the pointer. The
+builder adds a category Y axis with `CategoryY`.
 
 ## Scatter
 
@@ -104,8 +135,8 @@ Both axes are usually value axes.
 {{< example file="extensions/charts/series/scatter/main.go" region="scatter" >}}
 
 `Data` stores the pairs flat: `[x0, y0, x1, y1, ...]`. `Symbol` chooses the
-marker shape, `SymbolSize` its size (default 8), and `Color` overrides the
-palette. `AppendValues` takes further pairs in the same flat form.
+marker shape, as for a line, `SymbolSize` its size (default 8), and `Color`
+overrides the palette. `AppendValues` takes further pairs in the same flat form.
 
 ## Pie
 
