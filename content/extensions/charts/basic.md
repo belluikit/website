@@ -91,6 +91,8 @@ The bars keep their width when one series has fewer values than another.
 
 {{< example file="extensions/charts/series/groupedbar/main.go" region="grouped" >}}
 
+{{< screenshot name="charts-groupedbar" alt="Two bar series side by side for each weekday, opened tickets in solid blue and closed tickets with a striped pattern" >}}
+
 - `BarGap` is the space between the bars of a category, as a fraction of a
   bar's width. 0 puts them edge to edge. A negative gap makes them overlap,
   and `BarGap: -1` draws them on top of each other, each centred on the
@@ -113,6 +115,8 @@ one bar per category of the Y axis, centred on its label. The first category
 is at the bottom.
 
 {{< example file="extensions/charts/series/hbar/main.go" region="hbar" >}}
+
+{{< screenshot name="charts-hbar" alt="Horizontal bars of downloads by platform, one bar per platform along the value axis, Linux at the bottom and iOS at the top" >}}
 
 Everything else works as for upright bars: stacks, bars side by side, `Inverse`
 axes, zoom, tooltips and the entrance animation. Line, pictorial, box plot and

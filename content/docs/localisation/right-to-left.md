@@ -10,7 +10,7 @@ the right, labels on the right of their fields, the first item of a row on
 the right. Bellui does most of this for you, from the user's locale. This
 page covers what you still have to do as a translator, and what to check.
 
-{{< screenshot name="localisation-rtl" alt="An order form in Arabic. The back arrow and the title are on the right of the top bar and the arrow points right. Field labels are on the right of their fields, the check box is on the right of its label, and the Previous button is to the right of Next. The progress bar still fills from the left. The line mixing Arabic with the Latin text Bellui 1.0 and the number 1024 shows its pieces in the wrong order." >}}
+{{< screenshot name="localisation-rtl" alt="An order form in Arabic. The back arrow and the title are on the right of the top bar and the arrow points right. Field labels are on the right of their fields, the check box is on the right of its label, and the Previous button is to the right of Next. The progress bar fills from the right. The line mixing Arabic with the Latin text Bellui 1.0 and the number 1024 shows its pieces in the wrong order." >}}
 
 The screenshot is the example program further down. Most of it is right.
 The sentence under the check box is not: see
