@@ -92,11 +92,23 @@ func main() {
 	})
 	//docs:end evalfunc
 
+	//docs:start disable
+	// While locked, the page goes on loading and running script, but the user's
+	// taps, scrolls and keys do not reach it.
+	lock := widget.NewCheck("Lock the page", func(on bool) {
+		if on {
+			host.Disable()
+		} else {
+			host.Enable()
+		}
+	})
+	//docs:end disable
+
 	if !webview.Supported {
 		status.SetText("No web engine on this platform")
 	}
 
-	w.SetContent(container.NewBorder(container.NewVBox(ask, container.NewBorder(nil, nil, nil, setTitle, title), status), nil, nil, nil, host))
+	w.SetContent(container.NewBorder(container.NewVBox(ask, container.NewBorder(nil, nil, nil, setTitle, title), lock, status), nil, nil, nil, host))
 	w.Resize(geo.NewSize(640, 480))
 	bellui.ShowAndRun(w)
 }

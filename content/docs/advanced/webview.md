@@ -65,9 +65,31 @@ for the full list of limits.
 
 On Linux, Chromium renders off-screen and Bellui draws the result like any
 other widget. Overlays appear above the page, `Capture` includes it, and
-clipping and opacity apply. The page also takes part in Tab navigation. While
-the page has focus, Tab moves within the page, and Ctrl+Tab or Ctrl+Shift+Tab
-moves back to Bellui's widgets.
+clipping and opacity apply. The page also takes part in Tab navigation. A
+click in the page, or Tab, gives it the keyboard. While the page has focus,
+Tab moves within the page, and Ctrl+Tab or Ctrl+Shift+Tab moves back to
+Bellui's widgets. Escape belongs to the page too, because a page uses it for
+its own menus and editors. So Escape does not close a dialog while a web view
+in that dialog has the focus.
+
+## Disable the page
+
+[`Host.Disable`](https://pkg.go.dev/github.com/belluikit/bellui/webview#Host.Disable)
+keeps the user's input from the page: taps and clicks, hover, scrolls, keys,
+drops and focus. The page goes on loading, rendering and running script, and
+`Eval` and the bridge keep working. Use it while your app is busy, or to show
+a page the user should only read:
+
+{{< example file="advanced/webview/main.go" region="disable" >}}
+
+A disabled page keeps its look; Bellui does not dim it. Input over it goes
+nowhere: a scroll or a drag over the page does not move what is around it
+either. A page that had the keyboard gives it up, and `FocusNativeView`
+returns false. `Enable` lets input reach the page again, but does not give it
+the keyboard back. `Disabled` reports the state.
+
+A screen reader does not reach a disabled page either, except on Windows,
+where it can still read and press the page.
 
 ## Talk to the page
 
@@ -179,11 +201,33 @@ it.
 ## Shipping on Linux
 
 On Linux your app carries Chromium. `bellui package` places the pinned CEF
-files next to your binary, and the app finds them there at run time. The
-`bellui` command v1.5.0 bundles CEF 156.0.30, which is Chromium
+files in a `cef` folder next to your binary, and the app finds them there at
+run time. The `bellui` command v1.9.0 bundles CEF 156.0.30, which is Chromium
 156.0.8078.96, and checks the files against their published checksums. The
 `BELLUI_CEF_DIR` environment variable points it somewhere else. A binary
 started without the files leaves the view blank and logs `ErrRuntimeMissing`.
+
+The package's `Makefile` installs the binary and its CEF files together in
+`lib/<app ID>`, and puts a link to the binary in `bin`. So two apps that both
+bundle Chromium never share, overwrite or remove each other's copy.
+
+The engine's languages take about 50 MB once installed. To ship only the
+ones your app needs, list them under `linux_and_bsd` in your
+[manifest](/docs/packaging/metadata/), by Chromium's names:
+
+```text
+linux_and_bsd {
+  cef_locales = ["de", "pt-BR"]
+}
+```
+
+`en-US` always ships. A user whose language you left out sees the engine's own
+text, such as form messages, in English, and web pages see `en-US` as the
+user's language. An app that shows websites in the user's language should
+list every language it expects. A region needs a pack of its own: `de` serves
+Austria, and there is no `de-AT`. A name the engine has no pack for stops the
+packaging, with the list of names it has. Without the list, every language
+ships.
 
 {{< callout type="warning" >}}
 **You are responsible for Chromium security updates on Linux.** The Chromium in
