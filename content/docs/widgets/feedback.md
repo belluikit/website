@@ -37,6 +37,8 @@ report progress directly. `NewProgressBarWithData` connects the value to a
 loops for as long as it runs. `Stop()` stops the animation, `Start()` starts it
 again and `Running()` reports which.
 
+In a right-to-left layout both bars fill from the right.
+
 ## Activity and loading placeholders
 
 {{< example file="widgets/feedback/main.go" region="activity" >}}

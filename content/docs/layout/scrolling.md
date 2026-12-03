@@ -53,9 +53,11 @@ once when the offset changes, and not at all when it stays the same.
 
 Two fields change how the container looks:
 
-- `ReserveBarSpace` makes the content narrower (or shorter) by the width of
-  the scroll bar, so the bar never covers it. The three constructors turn it
-  on; set it to `false` to let the bar float over the content.
+- `ReserveBarSpace` makes the content narrower by the width of the vertical
+  scroll bar while the content is taller than the container, so the bar never
+  covers it. This happens on desktop only; on a phone or tablet the bar is
+  drawn over the content. The three constructors turn it on; set it to
+  `false` to let the bar float over the content.
 - `HideShadows = true` turns off the fading edge shown where content
   continues out of view.
 
@@ -63,18 +65,29 @@ The `Direction` field holds which way the container scrolls:
 `container.ScrollBoth`, `ScrollHorizontalOnly`, `ScrollVerticalOnly` or
 `ScrollNone`. The three constructors set it for you.
 
+In a right-to-left layout the vertical scroll bar is on the left, and so is
+the strip `ReserveBarSpace` keeps free for it. The content still ends at the
+container's right edge. If you write a widget that goes inside a scroll
+container, lay its children out across the widget's own width, not the
+container's. Otherwise, right to left, they run past the right edge by the
+width of the strip.
+
 ## On touch screens
 
-On Android and iOS, the user scrolls by dragging a finger. When the finger
+On a touch screen, the user scrolls by dragging a finger. When the finger
 lifts while it is still moving, the content keeps moving and slows down, and
-the next touch stops it. Drags on desktop never keep moving after release. Only content that scrolls does this: a slider thumb
-or a split divider stops where the finger lifted. A custom widget that pans
+the next touch stops it. This happens on Android and iOS. On a desktop
+computer, a drag never keeps moving after release, with a mouse or a finger.
+Only content that scrolls does this: a slider thumb or a split divider stops
+where the finger lifted. A custom widget that pans
 content can ask for the same with
 [`event.MomentumDraggable`](/docs/concepts/input-events/#drags-on-touch-screens).
 
 A scroll inside another scroll, such as a sideways row of cards in a page
-that scrolls down, takes only the drags that go its way. A drag the inner
-scroll cannot use moves the page around it.
+that scrolls down, takes only the drags that go its way. Which way a drag
+goes is decided once the finger has moved 10 points from where it landed,
+from the whole movement so far. A drag the inner scroll cannot use moves the
+page around it.
 
 ## Long lists
 

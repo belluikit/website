@@ -77,7 +77,8 @@ any emphasis:
 
 `Alignment` moves the icon and text to the leading or trailing edge
 (`ButtonAlignLeading`, `ButtonAlignTrailing`), and `IconPlacement` puts the
-icon after the text with `ButtonIconTrailingText`.
+icon after the text with `ButtonIconTrailingText`. The edges follow the
+layout direction: in a right-to-left layout the leading edge is the right.
 
 ## Icon buttons
 
