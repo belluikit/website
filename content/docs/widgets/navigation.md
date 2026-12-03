@@ -89,6 +89,12 @@ in from its edge and back out to it.
   it: your code, a destination, a tap outside, or Escape. It runs on a change
   only, so showing an open drawer again does not call it.
 
+`Disable()` keeps the user from choosing a destination: the rows are dimmed
+and take no tap, and `OnChanged` does not run. The drawer still opens and
+closes, so it never traps anyone. It also disables the widgets in `Header`.
+You can call it before the drawer is first shown. See
+[Disabled widgets](/docs/widgets/#disabled-widgets).
+
 ## Bottom app bar
 
 [`BottomAppBar`](https://pkg.go.dev/github.com/belluikit/bellui/widget#BottomAppBar)

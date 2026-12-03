@@ -77,12 +77,11 @@ Call `Disable()` to keep a widget on screen while the user cannot use it, and
 | Text input | `Entry` and every entry variant, `SelectEntry`, `SearchSelect`, `DateEntry`, `DateTimeEntry`, `RichEntry` |
 | Selection | `Check`, `CheckGroup`, `RadioGroup`, `Select`, `Switch`, `Slider`, `RangeSlider`, `SpinBox` |
 | Pickers | `DatePicker`, `TimePicker`, `DateTimePicker`, `WheelPicker`, `FontPicker`, `ThemeSelector` |
-| Navigation | `TopAppBar`, `NavigationBar`, `NavigationRail`, `BottomAppBar` |
+| Navigation | `TopAppBar`, `NavigationBar`, `NavigationRail`, `NavigationDrawer`, `BottomAppBar` |
 | Collections and containment | `List`, `Tree`, `TreeView`, `FileTree`, `Carousel`, `SwipeArea` |
 | Containers and forms | `Form`, `container.AppTabs`, `container.DocTabs`, [`container.InnerWindow`](/docs/widgets/containment/#inner-windows) |
 
-Some cannot, for example `Hyperlink`, `Table`, `GridWrap` and
-`NavigationDrawer`. Put them inside one that can, such as a tab or an inner
+Some cannot, for example `Hyperlink`, `Table` and `GridWrap`. Put them inside one that can, such as a tab or an inner
 window, and they are blocked with it.
 
 A disabled widget:
@@ -119,11 +118,16 @@ add their own rules:
   are drawn dimmed, as above.
 - A disabled `TopAppBar` keeps its title at full colour. Only its buttons
   look disabled.
+- A disabled `NavigationDrawer` still opens and closes, from code and by the
+  user, so a tap outside it or Escape still closes it. Its destinations take
+  no tap and are dimmed, `OnChanged` does not run, and its list does not
+  scroll.
 - A `RichEntry` cannot be focused or selected while it is disabled.
-- `ButtonGroup`, `BottomAppBar`, `AppTabs`, `DocTabs`, `InnerWindow` and
-  `Form` disable what they hold. `Enable()` turns back on only what `Disable`
-  turned off, so a widget you disabled yourself stays disabled. The tab
-  containers and `InnerWindow` also disable content you add while they are
+- `ButtonGroup`, `BottomAppBar`, `AppTabs`, `DocTabs`, `InnerWindow`,
+  `Form` and `NavigationDrawer` disable what they hold; for the drawer, that
+  is the widgets in its `Header`. `Enable()` turns back on only what
+  `Disable` turned off, so a widget you disabled yourself stays disabled. The
+  tab containers and `InnerWindow` also disable content you add while they are
   disabled. A disabled `Form` also draws its labels, hints and validation
   messages in the disabled colour.
 - A disabled `Entry` disables its `ActionItem`, such as a search field's
