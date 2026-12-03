@@ -167,3 +167,22 @@ key.
 The full program:
 
 {{< example "localisation/translations/main.go" >}}
+
+## Read a catalog in your own tool
+
+[`lang.ReadCatalog`](https://pkg.go.dev/github.com/belluikit/bellui/lang#ReadCatalog)
+reads a catalog the same way Bellui does when your app loads it. Use it in a
+tool that checks or edits catalogs, so the tool sees exactly what the app
+will. It takes the bytes of one file and returns the messages map:
+
+{{< example file="localisation/catalog/main.go" region="read" >}}
+
+- A plain message is a `string`.
+- A message with plural forms is a `map[string]any` of its forms.
+- A catalog with no `messages` map reads as an empty map.
+- A key set twice, or a file that holds anything but one `messages` map, is
+  an error. The app would refuse the same file.
+
+The whole program:
+
+{{< example "localisation/catalog/main.go" >}}
