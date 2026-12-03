@@ -78,6 +78,12 @@ appears with its title and text. On macOS the rich form needs a packaged app
 (a `.app` bundle with an app ID); a program started with `go run` shows plain
 notifications.
 
+On macOS and iOS the first notification asks the user for permission.
+Notifications sent while the question is on screen wait for the answer. If
+the user allows them, they are shown; if not, they are not. If the user goes
+to System Settings from the question and turns notifications on there within
+a minute, the waiting notifications are shown too.
+
 ## More than one window
 
 {{< example file="platforms/desktop/main.go" region="window" >}}

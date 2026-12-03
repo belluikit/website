@@ -18,9 +18,10 @@ Bellui gives you three ways to keep data:
 Preferences and app storage are kept per app, so your app needs a unique ID.
 Create the app with
 [`app.NewWithID`](https://pkg.go.dev/github.com/belluikit/bellui/app#NewWithID).
-(`app.New` can take the ID from your app's [manifest](/docs/packaging/metadata/),
-but in this release only when the manifest is next to the program, as with
-`go run`.)
+(`app.New` takes the ID from your app's [manifest](/docs/packaging/metadata/)
+instead. The `bellui` command compiles it into the app. A development build
+reads it at start-up from the manifest next to the program, or in the folder
+you run `go run` in.)
 
 {{< cards >}}
   {{< card link="files/" title="Files and URIs" subtitle="Create URIs, read, write, list, copy and delete." >}}
