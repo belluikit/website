@@ -16,7 +16,7 @@ prebuilt FFmpeg libraries with it.
 ## Install
 
 ```sh
-go get github.com/belluikit/bellui/x/mmedia@v1.5.0
+go get github.com/belluikit/bellui/x/mmedia@v1.9.0
 ```
 
 There is no FFmpeg to install. `x/mmedia` v1.5.0 requires `goffmpeg`

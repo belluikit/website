@@ -15,7 +15,7 @@ you.
 The command is its own Go module, separate from the Bellui library:
 
 ```sh
-go install github.com/belluikit/bellui/cmd/bellui@v1.5.0
+go install github.com/belluikit/bellui/cmd/bellui@v1.9.0
 ```
 
 Check that it is on your `PATH`:
@@ -32,14 +32,14 @@ the version of the Bellui library your app uses.
 `go install` can stop with this error:
 
 ```
-module github.com/belluikit/bellui@v1.5.0 found, but does not contain package github.com/belluikit/bellui/cmd/bellui
+module github.com/belluikit/bellui@v1.9.0 found, but does not contain package github.com/belluikit/bellui/cmd/bellui
 ```
 
 Look up the command's module first, then install again:
 
 ```sh
-go list -m github.com/belluikit/bellui/cmd/bellui@v1.5.0
-go install github.com/belluikit/bellui/cmd/bellui@v1.5.0
+go list -m github.com/belluikit/bellui/cmd/bellui@v1.9.0
+go install github.com/belluikit/bellui/cmd/bellui@v1.9.0
 ```
 
 The error comes from a [bug in the go command](https://github.com/golang/go/issues/58116).
