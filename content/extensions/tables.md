@@ -1,6 +1,6 @@
 ---
 title: Tables
-description: A data grid with sorting, filtering, editing, pinned and grouped columns, row grouping, tree data, master-detail rows, sparklines and export.
+description: A data grid with sorting, filtering, editing, pinned and grouped columns, row grouping, tree data, master-detail rows, row reordering, swipe actions, sparklines and export.
 weight: 2
 ---
 
@@ -9,8 +9,9 @@ weight: 2
 a spreadsheet-like table for large data sets. It only creates widgets for the
 cells you can see, so it scrolls through hundreds of thousands of rows. Users
 can sort, filter, resize, reorder and pin columns, select rows or cells, edit
-values, and copy and paste. Sorting, filtering, selection, editing and column
-changes are also available from code.
+values, copy and paste, move rows, and swipe a row to reveal its actions.
+Sorting, filtering, selection, editing and column changes are also available
+from code.
 
 {{< screenshot name="data-grid" alt="The gallery's data grid page" >}}
 
@@ -42,8 +43,14 @@ rows in view and reuses them as you scroll.
 - `Type` chooses how the column draws, sorts and filters its values:
   `ColumnText` (the default), `ColumnNumber`, `ColumnDate` or
   `ColumnBoolean`.
-- `Width` is in pixels. `Flex` instead shares out the remaining width, like a
-  flex-grow factor.
+- `Width` is in pixels. `Flex` instead gives the column a share of the width
+  the other columns leave, by its factor, like a flex-grow factor. See
+  [Column widths](#column-widths).
+- `Align` places the text of a text, number or date column, in its cells and
+  its header: `AlignStart`, `AlignCenter` or `AlignEnd`. The start is the
+  left, or the right in a right-to-left layout. The zero value, `AlignAuto`,
+  puts numbers at the end and other values at the start, and every header at
+  the start.
 - `ValueFormatter` turns a value into display text. Without one, the column's
   renderer shows the raw value: `fmt.Sprint` for text and number columns, and
   the `2006-01-02` layout for `time.Time` values in date columns.
@@ -104,15 +111,28 @@ ctrl-click or cmd-click toggles one row. With multi-cell selection, a click
 selects one cell, ctrl-click or cmd-click adds or removes a cell, and
 shift-click selects the rectangle from the last clicked cell.
 `grid.API().SelectedCells()` lists the selected cells. Each cell's `Row` is
-an index into your data, like the selected rows. `Options.CheckboxSelection`
-adds a checkbox column.
+an index into your data, like the selected rows.
+
+`Options.CheckboxSelection` adds a column of checkboxes, one per row. It is
+the first column that scrolls, after any pinned-left columns. A tap on a
+row's checkbox toggles that row. With `SelectionMultiRow` it adds or removes
+the row and keeps the others; with `SelectionSingleRow` it selects the row, or
+clears it if it was the selected one. With `SelectionMultiRow` the column's
+header holds a select-all box. It selects every row, including rows a filter
+hides and rows on other pages, or clears them all. `GridAPI.SelectAll`, by
+contrast, selects only the rows shown.
 
 `OnSelectionChanged` receives the selected rows as indexes into your data, not
 screen positions, so they stay correct after the user sorts or filters.
 `OnCellClicked`, `OnCellDoubleClicked` and `OnRowActivated` (Enter or Space on
-a row) report clicks and activation.
+a row) report clicks and activation. A tap on a row's checkbox is not reported
+to `OnCellClicked`.
 
-The arrow keys and Tab move the cursor. The copy shortcut copies whole rows as
+The arrow keys move the keyboard cursor, and the grid outlines the cursor's
+cell while it has keyboard focus. Tab moves to the next cell and Shift+Tab to
+the previous one, wrapping from row to row, as in a spreadsheet. To leave the
+grid from the keyboard, press Ctrl+Tab, or Escape and then Tab. The copy
+shortcut copies whole rows as
 tab-separated text, every column of each selected row, or of the selected
 cell's row. With multi-cell selection it copies only the selected cells, one
 line for each row that has any. The paste shortcut puts the clipboard text into
@@ -122,7 +142,9 @@ the current cell, if that cell is editable.
 
 Make a column editable with `Editable`. It is a `*bool`, so a column without
 it inherits from `DefaultColDef`. The user starts editing with a double-click
-or F2, commits with Enter, and cancels with Escape.
+or F2, commits with Enter, and cancels with Escape. A click anywhere else,
+on another cell, the header or outside the grid, also ends the edit and keeps
+what was typed. Switching to another app leaves the edit open.
 
 {{< example file="extensions/tables/editing/main.go" region="editing" >}}
 
@@ -131,6 +153,13 @@ with `Editor`: `cell.NewSelectEditor` for a fixed list of choices,
 `cell.NewCheckboxEditor` for booleans, `cell.NewDateEditor` for dates, or your
 own [`cell.EditorFactory`](https://pkg.go.dev/github.com/belluikit/bellui/x/tables/cell#EditorFactory).
 `CanEdit` refuses editing for individual rows of an editable column.
+
+The built-in text and date editors are a
+[`cell.Entry`](https://pkg.go.dev/github.com/belluikit/bellui/x/tables/cell#Entry),
+a `widget.Entry` that reports losing focus. That is how the grid knows the
+user clicked away. If your own editor factory returns a text field, return a
+`cell.Entry` from `cell.NewEntry` to get the same behaviour. A plain
+`widget.Entry` ends its edit only on Enter, Escape or a click inside the grid.
 
 The undo and redo shortcuts undo and redo edits and pastes; `grid.Undo` and
 `grid.Redo` do the same from code.
@@ -159,11 +188,35 @@ a number.
   and group totals, and its header still sorts and resizes.
 - Users **resize** a column by dragging the edge of its header, and **move** it
   by dragging the header. `MinWidth` and `MaxWidth` bound resizing;
-  `Resizable` and `Movable` turn each off.
+  `Resizable` and `Movable` turn each off. A column that scrolls can be dragged
+  wider than the grid, which then scrolls sideways.
+- **Tooltips**: `TooltipGetter` returns a cell's tooltip text from its row.
+  A cell whose text is cut off shows its full text as a tooltip without one.
+  The tooltip appears when the pointer rests on the cell, and takes neither
+  the keyboard focus nor clicks.
 
 The same changes can be made from code:
 
 {{< example file="extensions/tables/columns/main.go" region="columnapi" >}}
+
+### Column widths
+
+A column with `Flex` takes a share of the width the other columns leave, by
+its factor, within its `MinWidth` and `MaxWidth`. It follows the window as it
+resizes, so a grid can have fixed columns and one that fills the rest. When
+even the minimum widths don't fit, the grid scrolls sideways. Pinned columns
+don't flex. A flex column the user resizes, or that you size with
+`SetColumnWidth`, keeps that width.
+
+The grid leaves a gap as wide as the vertical scroll bar after its last
+column, so the bar never covers it. A flex column and `SizeColumnsToFit` fill
+the width up to that gap. The gap is there whether or not the rows overflow,
+so the columns do not move sideways when the list grows longer than the grid.
+
+If you change `ColumnDefs` after the grid is built, call `ResolveColumns`. A
+column whose def now asks for a different width gets it. A width the user
+dragged the column to is kept, and so is a width restored by `SetGridState`
+that differs from the def's.
 
 `GetGridState` returns the column widths, order, pinning and visibility, and
 the sort, as a JSON-tagged struct. Save it and pass it to `SetGridState` the
@@ -239,9 +292,77 @@ A master row expands to show a band beneath it with any widget you like:
 {{< example file="extensions/tables/detail/main.go" region="detail" >}}
 
 Master-detail needs `Enabled`, a `DetailRenderer` and a `DetailHeight` above
-zero. The user expands a row with the arrow at the left of its first column.
+zero. The user expands a row with the arrow at the start of its first column.
 Expansion follows the row, not its position, so it survives sorting and
 filtering.
+
+## Moving rows
+
+Set `Options.RowDragEnabled` to let the user move rows, and `OnRowMoved` to
+move them in your data:
+
+{{< example file="extensions/tables/reorder/main.go" region="reorder" >}}
+
+`OnRowMoved` receives source rows, indexes into your data. Take the row out at
+`from` and insert it at `to`, so that it ends up where the row at `to` was.
+The grid moves its own state the same way: the selection, the keyboard cursor
+and expanded detail rows stay on their rows. `MoveRow` moves a row from code,
+with display rows, and calls `OnRowMoved` too.
+
+The user moves a row in four ways:
+
+- **With a mouse**, by dragging the row. If a column has `RowDragHandle` set,
+  its cells draw a grip, and the mouse moves rows only from the grip. While
+  the row is dragged, a copy of it follows the pointer and the other rows make
+  room where it will land. Near the top or bottom edge, the grid scrolls,
+  faster closer to the edge. Escape puts the row back.
+- **By touch, with a grip**: dragging a grip moves its row at once.
+- **By touch, anywhere on the row**: hold the row still, then drag it up or
+  down. A swipe without the hold scrolls the grid.
+- **From the keyboard**: Alt+Up and Alt+Down (Option on a Mac) move the row
+  under the keyboard cursor one place, and the cursor stays on it. Screen
+  readers offer "Move up" and "Move down" on each row.
+
+While a sort, a row grouping, a pivot or tree data puts the rows in order,
+the user cannot move them, since a moved row would jump straight back. The
+grips are drawn grey. Touching or clicking a grey grip shows a short message
+with the reason and the way out, such as "Clear the sort to reorder rows",
+and screen readers announce it. A filter or pagination does not stop rows
+from moving.
+
+## Row actions
+
+A row can slide sideways under a finger to uncover buttons, as the rows of a
+mail app uncover Archive or Delete. `LeadingSwipeActions` and
+`TrailingSwipeActions` return a row's buttons, given its source row:
+
+{{< example file="extensions/tables/swipe/main.go" region="swipe" >}}
+
+Each
+[`RowSwipeAction`](https://pkg.go.dev/github.com/belluikit/bellui/x/tables#RowSwipeAction)
+has a `Label`, an optional `Icon`, an `Importance` that colours the button,
+and `OnTriggered`, which receives the source row. Leading actions sit at the
+row's leading edge, the left or, in a right-to-left layout, the right. A swipe
+away from that edge uncovers them. Trailing actions sit at the other edge.
+
+- Released past half of its buttons, or flicked, a row stays open. Otherwise
+  it slides back. A tap anywhere on the grid, a scroll or new data closes it.
+- An action with `FullSwipe` also runs when the row is swiped most of the way
+  across. Only the first action of a side can have it.
+- In a grid wider than the screen, a sideways swipe scrolls the grid while it
+  can. A swipe that starts with the grid already at that edge swipes the row.
+- The whole row slides, pinned columns included. Group rows and detail bands
+  don't swipe.
+- A two-finger trackpad swipe works the same way on macOS, and on Linux under
+  Wayland. Windows, X11 and browsers don't report when a trackpad gesture
+  starts and ends, so there a trackpad only scrolls the grid. A mouse drag
+  never swipes a row.
+
+The same actions are reachable without a swipe. A screen reader offers them on
+each of the row's cells. A secondary tap or the Menu key on a row lists them in
+a menu, unless you show a context menu of your own with
+`OnCellSecondaryTapped` or `OnCellContextMenu`. If you do,
+`RowSwipeMenuItems(sourceRow)` returns them as menu items to add to yours.
 
 ## Sparklines
 
@@ -277,6 +398,25 @@ Each writes to an `io.Writer`, so you choose where the file goes.
 A swipe that starts on the grid scrolls the grid if its body can still move
 that way. Otherwise it scrolls the page around the grid. A swipe on the
 header always scrolls the page.
+
+A finger held still on a row tints it, and what the finger does next decides
+the rest:
+
+- A sideways drag swipes the row to its [actions](#row-actions).
+- A drag up or down moves the row where rows can be
+  [moved](#moving-rows), and scrolls the grid where they can't.
+- Lifting the finger without moving opens the context menu.
+
+A hold that has none of these to do, on a cell whose text is cut off, shows
+the cell's full text.
+
+## Right to left
+
+In a right-to-left layout the grid is mirrored. The first column is at the
+right, `PinLeft` columns are at the right edge and `PinRight` columns at the
+left. A grid wider than its window opens showing its first column. Taps,
+column resizing and moving, the arrow keys, the checkbox column, group rows,
+detail rows, the editor and swiped rows all follow the mirrored layout.
 
 ## Disabling the grid
 
