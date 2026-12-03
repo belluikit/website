@@ -115,6 +115,11 @@ What the user can do with the mouse and keyboard:
   away from its port detaches it.
 - **Delete** the selection with Delete or Backspace. **Undo** and **redo**
   with the usual shortcuts.
+- **Tab** and Shift+Tab move the selection from element to element inside the
+  canvas. Escape clears the selection and keeps the keyboard in the canvas:
+  the next Tab selects an element again. With nothing selected, Escape lets
+  the next Tab leave the canvas. In a dialog, the first Escape clears the
+  selection and the second closes the dialog.
 - **Right-click** an element to fire its `On...SecondaryTapped` callback, which
   receives the pointer event so you can show a context menu there.
 
