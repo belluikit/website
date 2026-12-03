@@ -401,8 +401,8 @@ to `manifest.pxf`:
 
 ## Renderers
 
-Video plays under both [renderers](/develop/rendering/), the default WebGPU
-one and the OpenGL one (`-tags gl`). Under both, each new frame updates the
+Video plays under both [renderers](/develop/rendering/): the default WebGPU
+one, and the deprecated OpenGL one (`-tags gl`). Under both, each new frame updates the
 picture's GPU texture in place rather than creating a new one. The decoder
 converts each frame straight into a set of frames allocated once, so
 playback allocates no memory per frame.
