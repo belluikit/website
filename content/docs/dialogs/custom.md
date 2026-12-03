@@ -60,6 +60,31 @@ is disabled.
 
 For more on validators and forms, see [Forms](/docs/widgets/forms/).
 
+## Size the dialog to the window
+
+A dialog starts at its content's minimum size, or at the size you pass to
+`Resize`. To size it from the window instead, call `SetSizeShare` and
+`SetMaxSize`. `CustomDialog`, `ConfirmDialog`, `FormDialog` and
+`ColorPickerDialog` have both.
+
+{{< example file="dialogs/custom/main.go" region="share" >}}
+
+- `SetSizeShare` asks for a fraction of the window's usable area on each axis
+  where you pass more than 0. The usable area is the part inside the system
+  bars and above an on-screen keyboard. An axis left at 0 keeps the size from
+  `Resize`.
+- `SetMaxSize` caps the size, in the same units as every other size, on each
+  axis where you pass more than 0. The cap wins even over the content's
+  minimum size.
+- A dialog drawn over its parent window works the share out again when the
+  window changes size or the device rotates. A dialog in its own window
+  works it out once, when it shows.
+- In a windowed dialog, once the user resizes or maximises it, their size
+  replaces both settings until the dialog shows again.
+
+`widget.PopUp` has the same two methods; see
+[PopUp](/docs/widgets/containment/#popup).
+
 ## The complete example
 
 {{< example "dialogs/custom/main.go" >}}

@@ -10,6 +10,7 @@ import (
 	"github.com/belluikit/bellui/container"
 	"github.com/belluikit/bellui/core"
 	"github.com/belluikit/bellui/dialog"
+	"github.com/belluikit/bellui/geo"
 	"github.com/belluikit/bellui/widget"
 )
 
@@ -85,6 +86,18 @@ func main() {
 	})
 	//docs:end form
 
-	w.SetContent(container.NewVBox(custom, rename, choose, signUp, status))
+	//docs:start share
+	notes := widget.NewButton("Release notes", func() {
+		text := widget.NewLabel("Version 2.0 adds dark mode, offline sync and a new editor.")
+		text.Wrapping = bellui.TextWrapWord
+		d := dialog.NewCustom("What's new", "Close", text, w)
+		// 90% of the window's width, but never wider than 560.
+		d.SetSizeShare(geo.NewSize(0.9, 0))
+		d.SetMaxSize(geo.NewSize(560, 0))
+		d.Show()
+	})
+	//docs:end share
+
+	w.SetContent(container.NewVBox(custom, rename, choose, signUp, notes, status))
 	bellui.ShowAndRun(w)
 }
