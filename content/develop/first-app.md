@@ -73,7 +73,7 @@ To run on a real phone, package the app with the `bellui` command; see
 
 ## Where to go next
 
-- [Renderers](../rendering/): what WebGPU and the OpenGL fallback each need.
+- [Renderers](../rendering/): what WebGPU needs, and the deprecated OpenGL fallback.
 - [Concepts](/docs/concepts/): apps, windows, canvas objects and the UI thread.
 - [The gallery](https://github.com/belluikit/gallery): every widget in one app.
   Clone it and run `go run .` to explore.

@@ -38,7 +38,7 @@ description: A cross-platform Go UI toolkit with Material Design 3 widgets and W
   >}}
   {{< hextra/feature-card
     title="WebGPU rendering"
-    subtitle="One renderer drives Metal, Vulkan, D3D12 and browser WebGPU. The OpenGL backend stays available with the `gl` build tag."
+    subtitle="One renderer drives Metal, Vulkan, D3D12 and browser WebGPU. The older OpenGL backend is deprecated, kept for targets without WebGPU."
   >}}
   {{< hextra/feature-card
     title="Desktop, mobile and web"

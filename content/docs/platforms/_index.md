@@ -12,7 +12,7 @@ building and running work there.
 {{< cards >}}
   {{< card link="desktop/" title="Desktop" subtitle="Main menus, the system tray, notifications, several windows and keyboard shortcuts." >}}
   {{< card link="mobile/" title="Mobile" subtitle="Simulating a phone, packaging for Android and iOS, orientation and lifecycle." >}}
-  {{< card link="web/" title="Web" subtitle="Building to WebAssembly, serving the app, and WebGPU or WebGL." >}}
+  {{< card link="web/" title="Web" subtitle="Building to WebAssembly, serving the app, and browsers without WebGPU." >}}
 {{< /cards >}}
 
 ## Finding out where you are
