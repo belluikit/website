@@ -76,12 +76,21 @@ pixel size as its minimum size).
 
 {{< example file="concepts/canvas/main.go" region="image" >}}
 
-When an image decodes a PNG or JPEG file that carries a colour profile, such
-as a Display P3 photo from a phone or an Adobe RGB export, it converts the
-pixels to sRGB, so the colours look as the file intends. Images without a
-profile are drawn as they are. A profile Bellui cannot convert, such as CMYK,
-greyscale, Lab or a lookup-table profile, is ignored: the image is drawn as
-sRGB and the problem is logged once.
+When an image decodes a PNG or JPEG file that declares its colours, it
+converts the pixels to sRGB, so the colours look as the file intends. Bellui
+reads:
+
+- an RGB or greyscale ICC colour profile, such as a Display P3 photo from a
+  phone or an Adobe RGB export;
+- a PNG's `cICP` chunk with BT.709 (sRGB), BT.2020 or Display P3 colours in
+  the standard range, which wins over the PNG's ICC profile;
+- a JPEG without a profile whose Exif data marks it as Adobe RGB, as cameras
+  do.
+
+Images that declare nothing are drawn as they are. What Bellui cannot convert,
+such as a CMYK, Lab or lookup-table profile, or an HDR (PQ or HLG) `cICP`
+chunk, is ignored: the image is drawn as sRGB and the problem is logged once.
+Images read from the clipboard and window icons are converted the same way.
 
 The package has more objects than the table shows, including arcs, polygons,
 paths, box shadows and the `Ripple` that draws a press effect. A `Ripple` is
@@ -124,6 +133,13 @@ in an object's own coordinates and a point in the window:
   window.
 - [`bellui.PositionForAbsolutePoint(obj, abs)`](https://pkg.go.dev/github.com/belluikit/bellui#PositionForAbsolutePoint)
   does the reverse.
+
+A point in the window is measured from the canvas's top-left corner, the
+same origin as an event's `AbsolutePosition`. On a phone that corner is the
+top of the screen, under the status bar.
+[`Canvas.InteractiveArea()`](https://pkg.go.dev/github.com/belluikit/bellui/core#Canvas)
+returns the part that the system bars and a notch leave free, in the same
+coordinates. On the desktop it is the whole canvas.
 
 Both follow any move, rotation or scale applied to the object or its parents
 when it is drawn, so they give the place the user sees. Use them to anchor a
