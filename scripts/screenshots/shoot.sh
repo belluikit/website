@@ -8,7 +8,8 @@
 # It copies the example next to itself under a "_shot" directory (which
 # go build ./... ignores), replaces its bellui.ShowAndRun(w) call with a
 # version that resizes the window, waits, captures Canvas().Capture() and
-# quits, and runs it with BELLUI_SCALE=2: once with BELLUI_THEME=light and
+# quits, and runs it with BELLUI_SCALE=2 (SHOT_SCALE overrides it; use 1 on a
+# Retina display): once with BELLUI_THEME=light and
 # once with BELLUI_THEME=dark. Each variant gets its own process. Before
 # v1.3.0 that was needed because x/charts charts kept the colours they were
 # first drawn in when the variant changed (belluikit/bellui#1381); now it
@@ -85,7 +86,7 @@ out="$PWD/static/images/gallery/$name"
 log="$moddir/_shot/$name.log"
 (cd "$tmp" && GOWORK=off go build -o shot .) > "$log" 2>&1 || { tail -20 "$log" >&2; rm -rf "$moddir/_shot"; exit 1; }
 for v in light dark; do
-	if ! (cd "$tmp" && BELLUI_THEME=$v BELLUI_SCALE=2 SHOT_SIZE="$size" SHOT_DELAY="$delay" SHOT_OUT="$out" ./shot "$@") > "$log" 2>&1; then
+	if ! (cd "$tmp" && BELLUI_THEME=$v BELLUI_SCALE="${SHOT_SCALE:-2}" SHOT_SIZE="$size" SHOT_DELAY="$delay" SHOT_OUT="$out" ./shot "$@") > "$log" 2>&1; then
 		tail -20 "$log" >&2
 		rm -rf "$moddir/_shot"
 		exit 1
