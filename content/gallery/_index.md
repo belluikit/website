@@ -104,7 +104,7 @@ some out, along with the libraries they use:
 | Page | Left out of |
 | --- | --- |
 | Clair, Code Assistant | Android and web builds |
-| Media Player | Android and web builds |
+| Camera, Media Player, Video Player | Android and web builds |
 | Audio Player | Web builds |
 
 The media pages use [x/mmedia](/extensions/mmedia/), which links FFmpeg
@@ -122,7 +122,8 @@ outlined and text), a floating action button in its standard and extended
 forms, icon buttons in four styles, red buttons for destructive actions in
 the text, outlined and filled styles and in every icon button style, a
 segmented button, a group of connected buttons, and a split button with a
-menu. See
+menu. Share and Block buttons carry the theme's share and blocked-contact
+icons; Block turns into Unblock and back. See
 [Buttons and actions](/docs/widgets/buttons/).
 
 The screenshot at the top of this page is the Actions page.
@@ -140,8 +141,15 @@ a short bundled clip in MP3, AAC, Ogg Vorbis, Opus, FLAC or WAV. You can also
 type an `http` or `https` address, of a file or an HLS playlist, or open a
 local file. Loop and Auto-play check boxes apply to the player. Below it, the
 current position and a log of what the player reports: opening, the end, and
-errors. A phone build plays fewer formats than a desktop build; see
-[Formats](/extensions/mmedia/#formats).
+errors, and a line with the sound output's delay, which the time shown
+already allows for. A phone build plays fewer formats than a desktop build;
+see [Formats](/extensions/mmedia/#formats).
+
+A Network buffer card plays the clip from a small web server inside the app,
+on this device only, with the buffer settings in force and a "Metered
+network" switch between two of them. A Layers card plays a scale with a drone
+under it as one song, each with its own volume slider. See
+[Files on the network](/extensions/mmedia/#files-on-the-network).
 
 ### Auth
 
@@ -149,18 +157,36 @@ A button that opens the same sign-in dialog as the account button in the top
 bar. The provider buttons are set up with a demonstration client ID. See
 [Sign-in](/docs/advanced/auth/).
 
+### Camera
+
+Not in Android or web builds. A camera picker from
+[x/mmedia](/extensions/mmedia/) and a live preview of the camera you choose.
+Building the page opens no camera. Where the system lists its cameras (Linux
+and Windows) the picker fills at once; on macOS a Scan button opens each
+camera in turn to find them.
+
 ### Charts
 
-{{< screenshot name="charts" alt="The Charts page, Basic tab: a line chart with a target line and a shaded band, and a stacked bar chart" >}}
+{{< screenshot name="charts" alt="The Charts page, Basic tab: a line chart with a target line and a shaded band, and smooth stacked areas" >}}
 
-The charts extension in nine tabs: Basic, Financial, Hierarchical,
+The charts extension in ten tabs: Basic, Bars, Financial, Hierarchical,
 Specialized, Advanced, Drilldown, 3D, Trading and Geo. They cover line, bar,
 scatter, pie, candlestick, heatmap, radar, gauge, funnel, box plot, treemap,
 Sankey, sunburst, graph, tree and parallel charts, 3D bars, scatter, surfaces
-and lines, and maps. The Trading tab has a chart that streams a new point
-every half second, and a chart with a toolbar of drawing tools. The Geo tab
+and lines, and maps. The Bars tab has bars side by side, horizontal bars on a
+category Y axis, and a chart coloured by a visual map with timeline controls
+that step through the months. The Trading tab has a chart that streams a new
+point every half second, a switch that fits the Y axis to the zoom, and a
+chart with a toolbar of drawing tools, where a switch keeps the tool after a
+drawing. The Geo tab
 has a field for a map
 tile URL or API key. See [Charts](/extensions/charts/).
+
+### Choice
+
+A chip group of filter chips that wrap into rows, a group of check boxes for
+a set, and a spin box: a number with step buttons. See
+[Selection controls](/docs/widgets/selection/).
 
 ### Clair
 
@@ -202,8 +228,18 @@ Ways to tell the user something. Badges with a dot or a count, snackbars with
 and without an action, determinate and indeterminate progress bars, an
 activity spinner, skeleton loading placeholders, a tooltip, and a toast.
 Buttons open the standard dialogs: confirm, information, a form with one
-field, file open, file save and folder open. See
+field, file open, file save and folder open, a dialog sized as a share of the
+window with a cap, and one without a title. See
 [Feedback](/docs/widgets/feedback/) and [Dialogs](/docs/dialogs/).
+
+### Containers
+
+Doc tabs you can close and add, windows inside the window, panels with
+dividers you drag, pages pushed and popped, a part of the window laid out
+right to left, content clipped to a shape, a card whose whole content fades as
+one, a group drawn see-through, a part that redraws on its own, and a grid
+whose columns turn into rows on a narrow window. See
+[Containers](/docs/layout/containers/).
 
 ### Containment
 
@@ -229,10 +265,12 @@ canvas read-only. On a phone, the tabs sit below the canvas.
 
 {{< screenshot name="data-grid" alt="The Data Grid page, Sort and Filter tab: a table of stock symbols with a quick filter box and an Export CSV button" >}}
 
-The data grid extension in eight tabs. Sort and filter with a quick filter
-box and CSV export; sparklines in cells; column groups, hiding, pinning and
-sizing; row grouping and pagination; a pivot table; tree data; cell editing
-with undo and redo; and a 100,000-row data set. See
+The data grid extension in eleven tabs. Sort and filter with a quick filter
+box and CSV export; sparklines in cells; column groups, hiding, pinning,
+sizing, a column that takes the width the others leave, and alignment; row
+grouping and pagination; a pivot table; tree data; cell editing with undo and
+redo; selection; a 100,000-row data set; rows you drag to reorder; and an
+inbox whose rows you swipe to reply, delete or mark read. See
 [Tables](/extensions/tables/).
 
 ### File Transfer
@@ -255,6 +293,17 @@ its path below the tree.
 A font picker inline on the page, listing the fonts installed on the system,
 and a button that opens the same picker as a pop-up. Both show what you
 picked: family, size, weight, and bold, italic and underline.
+
+### Gestures
+
+A card you swipe: left or right throws it off, down carries it over the
+widgets below and springs it back. A box that only reports swipes, a context
+menu on right-click, a speed-dial menu, and your own widget with Bellui's
+pressed ripple. A Trackpad and Pinch pad moves a square with a scroll and says
+where the gesture stands (began, moving, coasting, fingers lifted), zooms it
+with a pinch or Ctrl and the wheel, and shows a drag's speed. A switch
+disables the swipe areas, the speed-dial button and the tile. See
+[Input events](/docs/concepts/input-events/).
 
 ### Inputs
 
@@ -279,8 +328,14 @@ instead.
 {{< screenshot name="navigation" alt="The Navigation page with a navigation bar, a navigation rail and a top app bar" >}}
 
 A navigation bar, a navigation rail, a top app bar and a bottom app bar with a
-floating action button, tabs, a navigation drawer that slides in, and a
-toolbar. See [Navigation](/docs/widgets/navigation/).
+floating action button, tabs, a navigation drawer that slides in, with a
+switch that disables it, and a toolbar. See [Navigation](/docs/widgets/navigation/).
+
+### Pickers
+
+A wheel picker you spin, whose middle item is the choice; a time picker with a
+clock dial, in place on the page; and date entries you type into or fill with
+a button. See [Pickers](/docs/widgets/pickers/).
 
 ### Responsive
 
@@ -296,6 +351,20 @@ Three scrolling cases side by side: a list of 50,000 rows, a 5,000-line text
 editor with wrapping off so both scroll bars are active, and word-wrapped text
 with a switch for the space reserved for the scroll bar. Text at the top
 suggests things to try. See [Scrolling](/docs/layout/scrolling/).
+
+### Structure
+
+Sections that expand, a table that scrolls, a tree whose branches open and
+close, tiles that wrap and scroll, a scroll indicator, an icon for a file's
+type, and a status bar of short messages. See
+[Collections](/docs/widgets/collections/).
+
+### Text
+
+A select entry you type into or pick from, a drop-down you can search,
+suggestions as you type, editable text with styles, read-only styled text,
+and a monospaced grid of cells. See [Text](/docs/widgets/text/) and
+[Text input](/docs/widgets/text-input/).
 
 ### Theme
 
@@ -313,3 +382,11 @@ without changing the settings of other Bellui apps.
 All fifteen Material Design 3 type styles, from Display Large to Label Small.
 Each shows a sample and its size and weight in the current theme. See
 [Fonts and typography](/docs/theming/typography/).
+
+### Video Player
+
+Not in Android or web builds. The bare video surface from
+[x/mmedia](/extensions/mmedia/), with no controls of its own: the page adds
+Play, Pause and Stop buttons and a clock. It reads the bundled sample from
+memory, where the Media Player page opens it by path. A "Without audio"
+switch opens the video again without its sound track.
