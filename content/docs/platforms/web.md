@@ -6,7 +6,7 @@ weight: 3
 
 A Bellui app can run in a web browser. Go compiles it to WebAssembly (a binary
 format browsers can run), and the app draws into a canvas element on the page.
-Rendering uses the browser's WebGPU. A WebGL build, made with the deprecated
+Rendering uses the browser's WebGPU. A WebGL build, made with the [deprecated](https://github.com/belluikit/bellui/blob/v1.9.0/docs/webgpu.md#the-gl-backend-is-deprecated)
 `gl` build tag, exists for browsers without WebGPU.
 
 ## The quickest way: bellui serve
