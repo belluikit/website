@@ -8,7 +8,7 @@ Bellui apps run on Android and iOS from the same code as on the desktop. You
 build them with the [`bellui` command](/docs/packaging/), which produces an
 APK or an iOS app bundle. Rendering uses WebGPU: Vulkan on Android and Metal
 on iOS. The [OpenGL ES renderer](/develop/rendering/), chosen with
-`--tags gl`, is deprecated.
+`--tags gl`, is [deprecated](https://github.com/belluikit/bellui/blob/v1.9.0/docs/webgpu.md#the-gl-backend-is-deprecated).
 
 ## Trying it without a phone
 

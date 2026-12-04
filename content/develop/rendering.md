@@ -9,7 +9,7 @@ API: Metal on Apple platforms, Vulkan on Linux and Android, Direct3D 12 on
 Windows, and the browser's own WebGPU on the web. One set of shaders drives
 all of them. Build without any renderer tag to use it.
 
-The older **OpenGL** renderer (OpenGL, OpenGL ES and WebGL) is **deprecated**.
+The older **OpenGL** renderer (OpenGL, OpenGL ES and WebGL) is **[deprecated](https://github.com/belluikit/bellui/blob/v1.9.0/docs/webgpu.md#the-gl-backend-is-deprecated)**.
 It is still maintained and tested, and there is no plan to remove it, but it
 is meant only for targets where WebGPU cannot run. Choose it at build time
 with the `gl` tag:
