@@ -7,8 +7,8 @@ weight: 2
 Bellui apps run on Android and iOS from the same code as on the desktop. You
 build them with the [`bellui` command](/docs/packaging/), which produces an
 APK or an iOS app bundle. Rendering uses WebGPU: Vulkan on Android and Metal
-on iOS. The [OpenGL ES renderer](/develop/rendering/) is available with
-`--tags gl`.
+on iOS. The [OpenGL ES renderer](/develop/rendering/), chosen with
+`--tags gl`, is deprecated.
 
 ## Trying it without a phone
 
@@ -28,8 +28,12 @@ system, so test on a device or emulator before you ship.
 
 - **Windows form a stack.** Only the top visible window is shown. Opening a
   window covers the current one, and closing it reveals the one below.
-- **The OS runs the app's lifecycle.** On a phone `App.Quit` closes the app's
-  windows but does not stop the app; the system decides when the app stops.
+- **The OS runs the app's lifecycle.** On a phone `App.Quit` does what the
+  system allows, and keeps the app's windows. On Android it leaves the app
+  the way Back does on its first screen; the system decides whether the app
+  stops, and when the user comes back the windows are as they were. iOS does
+  not let an app quit itself, so there `Quit` logs that and the app keeps
+  running.
 - **Dialogs stay inside the app window.** `SetWindowHosted` has no effect.
 - **File dialogs use the system document pickers**, which are the only way to
   reach files outside the app's own storage. See
@@ -172,7 +176,7 @@ What you need:
 - a Mac with Xcode;
 - for a device, an Apple development certificate in your keychain.
 
-Apps packaged with `bellui` v1.1.0 or later run on iOS 15 and later.
+Apps run on iOS 15 and later.
 
 ```sh
 # The simulator needs the iossimulator target and build tag.
@@ -261,6 +265,63 @@ dot.
 The shared libraries your Go code loads, such as FFmpeg's, are embedded and
 signed by themselves. See
 [Shared libraries the app loads](/docs/packaging/package/#shared-libraries-the-app-loads).
+
+### Push notifications
+
+An iOS app can receive remote push notifications: messages your server sends
+through Apple's push service (APNs), which iOS shows even when the app is
+closed or the phone is locked. The functions are in the `bellui` package. On
+other platforms they report
+[`bellui.ErrPushNotSupported`](https://pkg.go.dev/github.com/belluikit/bellui#ErrPushNotSupported),
+and the two `SetOn…` functions return false.
+
+First ask for permission, then register. The token you get is what your
+server sends pushes to:
+
+{{< example file="platforms/push/main.go" region="register" >}}
+
+- [`RequestNotificationPermission`](https://pkg.go.dev/github.com/belluikit/bellui#RequestNotificationPermission)
+  asks the user to allow alerts and sounds, unless they answered before. A
+  "no" is `granted == false` with a nil error.
+- [`RegisterForPush`](https://pkg.go.dev/github.com/belluikit/bellui#RegisterForPush)
+  gives you the device token as lowercase hex. It is called again whenever
+  iOS issues a token, so send each one to your server.
+
+Two callbacks receive pushes:
+
+{{< example file="platforms/push/main.go" region="handlers" >}}
+
+- [`SetOnPushOpened`](https://pkg.go.dev/github.com/belluikit/bellui#SetOnPushOpened)
+  runs when the user taps a push, whether the tap launched the app or it was
+  already running. A tap that arrives before you set the callback is kept
+  and delivered once you set it.
+- [`SetOnPushReceived`](https://pkg.go.dev/github.com/belluikit/bellui#SetOnPushReceived)
+  runs when a push arrives while the app is open. Return true to have iOS show
+  it anyway, false to show nothing. With no callback, iOS shows it.
+
+A [`PushNotification`](https://pkg.go.dev/github.com/belluikit/bellui#PushNotification)
+has the alert's `Title` and `Body`, and the whole `Payload` as decoded JSON,
+with your own keys beside `aps`. Every callback runs on the UI thread.
+
+The app also needs the `aps-environment` entitlement. Put the placeholder
+`$(APS_ENVIRONMENT)` in `ios/Entitlements.plist`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>aps-environment</key>
+	<string>$(APS_ENVIRONMENT)</string>
+</dict>
+</plist>
+```
+
+`bellui package` fills in `development`, and `bellui release` fills in
+`production`. If you write a value there yourself, `bellui release` refuses
+anything but `production`: a store build with `development` gets tokens that
+production pushes never reach. A simulator build keeps its entitlements too,
+so you can register there.
 
 ## The complete example
 

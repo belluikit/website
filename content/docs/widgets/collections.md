@@ -65,6 +65,9 @@ label's text as long as a typical value, or call `SetColumnWidth`.
   the content scrolls. By default they show "A, B, C" and "1, 2, 3". To show
   your own, set both `CreateHeader` and `UpdateHeader`. In `UpdateHeader`,
   a header-row cell has `Row` -1 and a header-column cell has `Col` -1.
+- The user resizes a column or row by dragging the divider between two
+  headers. On a touch screen they long-press the divider first, then drag.
+  A plain swipe over the headers resizes nothing.
 - `NewTableWithHeaders` turns both default headers on.
 - `StickyRowCount` and `StickyColumnCount` keep the first data rows or
   columns in place as well.

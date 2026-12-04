@@ -101,7 +101,10 @@ a little as it goes:
   as it starts back. `SwipeIgnore` keeps the card still in that direction and
   never runs `OnSwiped` for it.
 
-With animations off in the app settings, the card moves at once.
+While the card is away from its place, it is drawn above the rest of the
+window, so widgets after the area and a clipping parent do not cover it.
+Taps there still reach the widgets under it. With animations off in the app
+settings, the card moves at once.
 
 ## Bottom and side sheets
 
@@ -142,6 +145,13 @@ dialogs are built on it.
   screen reader's dismiss action. When it is set, it replaces the plain hide,
   so your function must call `Hide()` itself. Calling `Hide()` from code does
   not run it.
+- `SetSizeShare` sizes the pop-up as a fraction of the window's usable area,
+  inside the system bars and above an on-screen keyboard. `SetMaxSize` caps
+  it. An axis you leave at 0 is not affected. The pop-up works the share out
+  again when the window changes size, the device rotates or a keyboard opens.
+  Both sizes include the pop-up's padding, as `Resize` does. Dialogs have the
+  same two methods: see
+  [Size the dialog to the window](/docs/dialogs/custom/#size-the-dialog-to-the-window).
 
 ## Inner windows
 

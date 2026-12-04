@@ -1,21 +1,23 @@
 ---
 title: Renderers
-description: WebGPU is the default renderer on every platform; OpenGL is available with the gl build tag.
+description: WebGPU is the renderer on every platform. The OpenGL renderer, chosen with the gl build tag, is deprecated.
 weight: 3
 ---
 
-Bellui draws with **WebGPU** by default. On each platform that means the
-native graphics API: Metal on Apple platforms, Vulkan on Linux and Android,
-Direct3D 12 on Windows, and the browser's own WebGPU on the web. One set of
-shaders drives all of them.
+Bellui draws with **WebGPU**. On each platform that means the native graphics
+API: Metal on Apple platforms, Vulkan on Linux and Android, Direct3D 12 on
+Windows, and the browser's own WebGPU on the web. One set of shaders drives
+all of them. Build without any renderer tag to use it.
 
-The older **OpenGL** renderer (OpenGL, OpenGL ES and WebGL) is still supported.
-Choose it at build time with the `gl` tag:
+The older **OpenGL** renderer (OpenGL, OpenGL ES and WebGL) is **deprecated**.
+It is still maintained and tested, and there is no plan to remove it, but it
+is meant only for targets where WebGPU cannot run. Choose it at build time
+with the `gl` tag:
 
 | Build | Renderer | Command |
 | --- | --- | --- |
 | default | WebGPU | `go build .` |
-| fallback | OpenGL / GLES / WebGL | `go build -tags gl .` |
+| deprecated | OpenGL / GLES / WebGL | `go build -tags gl .` |
 
 There is no runtime switch; the tag decides what is compiled in.
 
@@ -31,7 +33,9 @@ There is no runtime switch; the tag decides what is compiled in.
 | iOS Simulator | Metal | Verified |
 | iOS device | Metal | Verified on iPad |
 
-The OpenGL renderer supports the same desktop, mobile and web platforms.
+The deprecated OpenGL renderer supports the same desktop, mobile and web
+platforms. The BSDs have no WebGPU renderer, so a BSD build uses the OpenGL
+renderer without the tag.
 
 ## What WebGPU needs
 
@@ -76,7 +80,16 @@ The variable is read once, at startup.
 
 ## When to use the OpenGL renderer
 
-Use `-tags gl` when the target has no usable WebGPU: an older GPU or driver
-without Vulkan or Direct3D 12 support, a browser without WebGPU, or a build
-environment where linking wgpu-native is not possible. The OpenGL build links
-no wgpu-native at all.
+Use `-tags gl` only when the target has no usable WebGPU: an older GPU or
+driver without Vulkan or Direct3D 12 support, a virtual machine without one,
+a browser without WebGPU, or a build environment where linking wgpu-native is
+not possible. The OpenGL build links no wgpu-native at all.
+
+Two canvas types work only under the OpenGL renderer, and are deprecated with
+it: [`canvas.GLView`](https://pkg.go.dev/github.com/belluikit/bellui/canvas#GLView)
+and [`canvas.GLContext`](https://pkg.go.dev/github.com/belluikit/bellui/canvas#GLContext).
+Under WebGPU a `GLView` draws nothing and logs why. For GPU-drawn content
+that works with every renderer, use
+[`canvas.Scene3D`](https://pkg.go.dev/github.com/belluikit/bellui/canvas#Scene3D),
+or a [`canvas.Raster`](/docs/concepts/canvas-objects/#the-canvas-primitives)
+that you push pixels to.

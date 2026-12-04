@@ -37,14 +37,36 @@ in [Custom widgets](/docs/custom-widgets/). Every event method runs on the
 | [`Hoverable`](https://pkg.go.dev/github.com/belluikit/bellui/event#Hoverable) | `HoverIn`, `HoverMoved`, `HoverOut` | A mouse pointer enters, moves over, or leaves the object |
 | [`Draggable`](https://pkg.go.dev/github.com/belluikit/bellui/event#Draggable) | `Dragged(*DragEvent)`, `DragEnd()` | The pointer moves while pressed, and then is released |
 | [`Scrollable`](https://pkg.go.dev/github.com/belluikit/bellui/event#Scrollable) | `Scrolled(*ScrollEvent)` | A mouse wheel or touchpad scrolls over the object |
-| [`Pinchable`](https://pkg.go.dev/github.com/belluikit/bellui/event#Pinchable) | `Pinched(*PinchEvent)`, `PinchEnded()` | Two fingers on the object move apart or together; `PinchEnded` once when either lifts |
+| [`ScrollEnder`](https://pkg.go.dev/github.com/belluikit/bellui/event#ScrollEnder) | `Scrolled(*ScrollEvent)`, `ScrollEnded()` | As `Scrollable`, and `ScrollEnded` once when the fingers of a touchpad scroll lift |
+| [`Pinchable`](https://pkg.go.dev/github.com/belluikit/bellui/event#Pinchable) | `Pinched(*PinchEvent)`, `PinchEnded()` | Two fingers on the object, or on a trackpad over it, move apart or together; `PinchEnded` once when the pinch ends |
 
 A [`PointEvent`](https://pkg.go.dev/github.com/belluikit/bellui/event#PointEvent)
 has `Position`, relative to the object's top-left corner, and
-`AbsolutePosition`, relative to the window. `DragEvent.Dragged` and
-`ScrollEvent.Scrolled` are a [`geo.Delta`](https://pkg.go.dev/github.com/belluikit/bellui/geo#Delta):
-how far the pointer moved since the last event. `ScrollEvent.Source` says
-whether a scroll came from a mouse wheel, a touchpad or a touch gesture.
+`AbsolutePosition`, relative to the top-left corner of the window's canvas.
+On a phone that corner is the top of the screen, above the status bar.
+`DragEvent.Dragged` and `ScrollEvent.Scrolled` are a
+[`geo.Delta`](https://pkg.go.dev/github.com/belluikit/bellui/geo#Delta):
+how far the pointer moved since the last event.
+
+`DragEvent.Time` is when the platform saw the move. On Android and iOS it is
+the touch's own timestamp. The desktop and web drivers give the time they
+handled the move. Use it to measure how fast a drag moves: a pause in the
+app's main loop can deliver several moves late and together, and the time
+of their arrival would make the finger look slower than it was. An event
+your own code builds has the zero time.
+
+`ScrollEvent.Source` says whether a scroll came from a mouse wheel, a
+touchpad or a touch gesture. `ScrollEvent.Phase` says where a scroll stands
+in a touchpad gesture: `ScrollPhaseBegan` as the fingers start moving,
+`ScrollPhaseChanged` while they move, and `ScrollPhaseMomentum` for the
+coast the system adds after they lift. A widget that acts on a gesture
+rather than on movement, such as a row swiped open, can ignore the coast and
+implement `ScrollEnder` to learn when the fingers lift. macOS reports every
+phase. Wayland reports all of them except the coast. Android 14 and later,
+and iPadOS, report a touchpad scroll with its start and its end. A mouse
+wheel, Windows, X11 and the browser report no phase:
+`ScrollPhaseUnknown`.
+
 A [`PinchEvent`](https://pkg.go.dev/github.com/belluikit/bellui/event#PinchEvent)
 is a `PointEvent` at the point between the fingers, plus `Scale`: the change
 since the previous event, above 1 when the fingers moved apart. Multiply
@@ -69,11 +91,25 @@ differently:
 | Long press | Holding the primary button down; it fires while the button is still down, and the release does not also deliver `Tapped` | Holding a finger still; it fires while the finger is still down |
 | Hover | Mouse movement | Not delivered: there is no pointer between touches |
 | Scroll | Mouse wheel or touchpad | Dragging a finger over scrollable content, such as a scroll container, or two fingers moving together anywhere |
-| Pinch | Not delivered from a trackpad yet | Two fingers moving apart or together, when both are on a `Pinchable` |
+| Pinch | A trackpad pinch over a `Pinchable`, or Ctrl and the mouse wheel over it | Two fingers moving apart or together, when both are on a `Pinchable` |
 
 On touch, a widget that implements both `LongPressable` and
 `SecondaryTappable` gets `LongPressed` while the finger is held, and then
 `TappedSecondary` when it lifts.
+
+A trackpad pinch reaches a `Pinchable` on macOS, on Wayland where the
+compositor supports pointer gestures, and in Chrome and Safari in a web
+build. Windows precision touchpads and browsers send a pinch as Ctrl and the
+mouse wheel, so on the desktop and in the browser, Ctrl and the wheel over a
+`Pinchable` pinch it: a mouse notch zooms by a tenth. Over anything else,
+Ctrl and the wheel still scroll.
+
+The Touch column applies to every touch screen: phones and tablets, and
+touch screens on desktop computers. On a desktop, touch works on Windows, on
+Wayland, and on X11 with an X server that has XInput 2.2. An older X server
+treats a touch as a mouse. On Android and iPadOS, a mouse, a trackpad or a
+stylus works as a pointer: a click lands at the pointer's tip, and a mouse
+wheel or a two-finger trackpad scroll delivers `Scrolled`, as on a desktop.
 
 A pinch starts only when both fingers land on the same `Pinchable`. Two
 fingers on widgets either side of it, such as a slider and a button, keep
@@ -81,6 +117,12 @@ their own drag and tap. Neither finger of a pinch or a two-finger scroll
 produces a tap or a drag. Two fingers moving together scroll the content
 under them, so a page of charts or 3D views, which keep one-finger drags for
 themselves, still scrolls.
+
+A touch that moves 4 points is no longer a long press. Whether it becomes a
+drag or a scroll, and in which direction, is decided once it has moved 10
+points from where it landed, from the whole movement so far. A drag or a
+scroll belongs to the finger that started it. Another finger can still
+tap beside it, but one that moves is ignored until it lifts.
 
 ## Drags on touch screens
 
@@ -92,7 +134,7 @@ change nothing for a mouse drag.
 - [`event.DragClaimer`](https://pkg.go.dev/github.com/belluikit/bellui/event#DragClaimer)
   lets a widget take a touch drag in some directions only. When a finger
   starts to drag, Bellui asks the `Draggable` widgets under it, innermost
-  first, with `ClaimsDrag(delta)`, where `delta` is the first movement. The
+  first, with `ClaimsDrag(delta)`, where `delta` is the movement so far. The
   first one that returns true gets the drag until the finger lifts. A drag
   that nobody claims scrolls whatever can scroll there. A `Draggable` without
   `ClaimsDrag` takes every drag that starts on it. `ClaimsDrag` must not

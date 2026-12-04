@@ -2,14 +2,12 @@
 package main
 
 import (
-	"fmt"
 	"time"
 
 	"github.com/belluikit/bellui"
 	"github.com/belluikit/bellui/app"
 	"github.com/belluikit/bellui/container"
 	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/widget"
 
 	"github.com/belluikit/bellui/x/charts/axis"
 	"github.com/belluikit/bellui/x/charts/chart"
@@ -48,26 +46,23 @@ func main() {
 	w.Resize(geo.NewSize(900, 560))
 
 	c := chart.New(optionFor(0))
-	year := widget.NewLabel(years[0])
 
 	//docs:start timeline
 	tl := component.NewTimelineState(len(years),
-		component.TimelineConfig{Interval: 1500 * time.Millisecond, Loop: true},
+		component.TimelineConfig{
+			Interval: 1500 * time.Millisecond,
+			Loop:     true,
+			AutoPlay: true, // play as soon as the controls are shown
+		},
 		func(i int) {
 			// Every step runs on the UI thread, during playback too.
 			c.SetOption(optionFor(i))
-			year.SetText(fmt.Sprintf("%s (%d of %d)", years[i], i+1, len(years)))
 		})
 
-	controls := container.NewHBox(
-		widget.NewButton("Previous", func() { tl.Stop(); tl.Prev() }),
-		widget.NewButton("Play", tl.Play),
-		widget.NewButton("Stop", tl.Stop),
-		widget.NewButton("Next", func() { tl.Stop(); tl.Next() }),
-		year,
-	)
+	// Back, play or pause, forward, a slider, and the year of the step.
+	controls := component.NewTimelineControls(tl, years...)
 	//docs:end timeline
 
-	w.SetContent(container.NewBorder(controls, nil, nil, nil, c))
+	w.SetContent(container.NewBorder(nil, controls, nil, nil, c))
 	bellui.ShowAndRun(w)
 }

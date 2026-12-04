@@ -53,7 +53,7 @@ instead of forcing a desktop width.
 To run it in a browser, install the `bellui` command and serve the checkout:
 
 ```sh
-go install github.com/belluikit/bellui/cmd/bellui@v1.5.0
+go install github.com/belluikit/bellui/cmd/bellui@v1.9.0
 bellui serve
 ```
 
@@ -64,8 +64,8 @@ Then open <http://localhost:8080> in a browser with WebGPU, such as Chrome or
 Edge. The first load downloads a large WebAssembly file (about 64 MB
 uncompressed), so give it a moment. The Audio Player, Clair, Code Assistant
 and Media Player pages are not in the web build. See
-[Web](/docs/platforms/web/) for building static files and the WebGL
-alternative.
+[Web](/docs/platforms/web/) for building static files and for what a browser
+without WebGPU shows.
 
 ### The top bar
 

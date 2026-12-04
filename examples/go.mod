@@ -2,13 +2,13 @@ module github.com/belluikit/website/examples
 
 go 1.26.2
 
-require github.com/belluikit/bellui v1.5.0
+require github.com/belluikit/bellui v1.9.0
 
 require (
 	github.com/Microsoft/go-winio v0.6.2 // indirect
 	github.com/belluikit/fsnotify v1.10.2 // indirect
 	github.com/belluikit/gl-js v0.2.1 // indirect
-	github.com/belluikit/glfw v1.10.1 // indirect
+	github.com/belluikit/glfw v1.13.0 // indirect
 	github.com/belluikit/glfw-js v1.0.4 // indirect
 	github.com/belluikit/gocef v0.5.0 // indirect
 	github.com/belluikit/systray v1.12.2 // indirect

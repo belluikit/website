@@ -67,6 +67,13 @@ Two ways to make them:
   example `examples/extensions/shots/dag/`; the check script compiles them
   but does not require a page to show their code.
 
+The captures are at twice the window's size in points. `BELLUI_SCALE=2` does
+that on a display at 1x. A Retina display already doubles, so there set
+`BELLUI_SCALE=1` for the gallery hook, and run `shoot.sh` with `SHOT_SCALE=1`;
+otherwise the images come out at four times the size. A window larger than
+the display is shrunk to fit it, so capture on a display with room for the
+largest window (1167x682 points).
+
 Each variant is captured by its own run of the app, started with
 `BELLUI_THEME=light` or `BELLUI_THEME=dark`, rather than by switching the
 variant in a running app. Before v1.3.0, x/charts charts kept the colours

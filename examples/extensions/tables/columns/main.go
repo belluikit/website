@@ -33,7 +33,7 @@ func main() {
 			{Field: "id", HeaderName: "ID", Type: tables.ColumnNumber, Width: 60, Pinned: tables.PinLeft},
 			// The star says what the column is, so its header is left blank.
 			// Screen readers, export and the filter popup still call it "VIP".
-			{Field: "vip", HeaderName: "VIP", HideHeaderText: true, Width: 40},
+			{Field: "vip", HeaderName: "VIP", HideHeaderText: true, Width: 40, Align: tables.AlignCenter},
 			{
 				HeaderName: "Name", ColID: "name", OpenByDefault: true,
 				Children: []*tables.ColumnDef{
@@ -42,7 +42,8 @@ func main() {
 				},
 			},
 			{Field: "city", HeaderName: "City", Width: 120},
-			{Field: "country", HeaderName: "Country", Width: 120},
+			// Country takes the width the other columns leave, and no less than 120.
+			{Field: "country", HeaderName: "Country", Flex: 1, MinWidth: 120},
 			{Field: "phone", HeaderName: "Phone", Width: 140, Hidden: true},
 			{Field: "balance", HeaderName: "Balance", Type: tables.ColumnNumber, Width: 100, Pinned: tables.PinRight},
 		},

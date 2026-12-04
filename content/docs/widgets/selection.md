@@ -154,6 +154,13 @@ for an upright slider.
 
 `NewSliderWithData` connects the value to a `binding.Float`.
 
+In a right-to-left layout a horizontal slider runs from the right: the
+minimum is at the right end, and the Left arrow key raises the value. A
+`RangeSlider` does the same. To keep one left to right, such as a media
+player's seek bar, wrap it in a
+[`DirectionScope`](/docs/theming/right-to-left/#keep-part-of-the-window-in-one-direction)
+with `bellui.DirectionLTR`.
+
 ## RangeSlider
 
 {{< example file="widgets/sliders/main.go" region="range" >}}

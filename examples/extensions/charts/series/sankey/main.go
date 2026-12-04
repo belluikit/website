@@ -23,7 +23,7 @@ func main() {
 				SeriesName: "Traffic",
 				Nodes: []series.SankeyNode{
 					{Name: "Search"}, {Name: "Social"}, {Name: "Direct"}, // 0-2: sources
-					{Name: "Docs"}, {Name: "Download"}, {Name: "Blog"}, // 3-5: targets
+					{Name: "Docs"}, {Name: "Download"}, {Name: "Blog"}, // 3-5: pages
 				},
 				Links: []series.SankeyLink{
 					{Source: 0, Target: 3, Value: 420},
@@ -32,6 +32,7 @@ func main() {
 					{Source: 1, Target: 3, Value: 60},
 					{Source: 2, Target: 4, Value: 240},
 					{Source: 2, Target: 3, Value: 90},
+					{Source: 3, Target: 4, Value: 150}, // Docs to Download: a step in between
 				},
 			},
 		},

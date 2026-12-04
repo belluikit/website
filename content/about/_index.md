@@ -14,7 +14,7 @@ created by the Fyne.io developers. It has since diverged a long way and is not
 intended to merge back. Among the larger changes:
 
 - a Material Design 3 theme system and component set;
-- a WebGPU renderer, now the default, alongside the original OpenGL one;
+- a WebGPU renderer, now the default, with the original OpenGL one deprecated;
 - a reworked package layout, with fundamental types in `geo`, `event` and `core`;
 - extension modules for charts, data tables, a code editor, graphs and media.
 

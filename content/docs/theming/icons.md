@@ -34,7 +34,8 @@ constant:
 | Like and save buttons | `FavoriteIcon` (a filled heart), `FavoriteBorderIcon` (an outlined one), `BookmarkIcon`, `BookmarkBorderIcon` |
 | Notices | `NotificationsIcon` (an outlined bell) |
 | Captions | `ClosedCaptionIcon` (filled, captions on), `ClosedCaptionOffIcon` (outlined, captions off) |
-| Places and people | `PlaceIcon` (a map pin), `PeopleIcon` (a group), `ChildIcon` (a child's face) |
+| Places and people | `PlaceIcon` (a map pin), `PeopleIcon` (a group), `ChildIcon` (a child's face), `AccountCancelIcon` (a person with a ⊘ sign, for a blocked contact) |
+| Sharing | `ShareIcon` (three connected dots, the share symbol most apps use) |
 | Shopping and purchases | `ShoppingCartIcon`, `AddShoppingCartIcon`, `StorefrontIcon`, `ShoppingBagIcon`, `WorkspacePremiumIcon` (a medal, for a premium feature), `DiamondIcon`, `AutorenewIcon` (for a subscription that renews), `CardMembershipIcon`, `CreditCardIcon`, `ReceiptLongIcon`, `LockIcon` |
 
 `ZoomFitIcon` draws Material's "fit screen" picture, and `ViewRestoreIcon`
@@ -45,10 +46,20 @@ so they are dark in the light variant and light in the dark variant.
 
 ## Directional icons
 
-Some icons point in a reading direction: navigate back and next, the submenu
-arrow, and mail reply, reply all and forward. When the app's layout is
-right-to-left, the theme draws these icons mirrored. Other icons, such as
-search or settings, are never mirrored. See
+Some icons point in a reading direction. When the app's layout is
+right-to-left, the theme draws them mirrored. They are the icons that
+Material Symbols mirrors itself:
+
+- navigate back and next, and the submenu arrow (`MenuExpand`);
+- mail reply, reply all, forward and send;
+- copy, undo and redo;
+- file, file text, list and receipt long;
+- help and question;
+- login and logout;
+- volume down, volume mute and volume up.
+
+Other icons are never mirrored. That includes search and settings, and the
+media controls, such as play, fast forward and skip. See
 [Right-to-left layout](../right-to-left/).
 
 ## Colour your own icons

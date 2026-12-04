@@ -95,8 +95,11 @@ only closes when you call `w.Close()`. Use it to ask about unsaved work:
 
 {{< example file="concepts/windows/main.go" region="intercept" >}}
 
-`a.Quit()` closes every window and stops the app. On mobile it does nothing:
-the operating system manages the app's lifetime there.
+`a.Quit()` closes every window and stops the app. On a phone or tablet the
+operating system manages the app's lifetime, so `Quit` keeps the windows and
+does what the system allows. On Android it leaves the app the way Back does
+on its first screen. On iOS, where an app may not quit itself, it logs that
+and the app keeps running. See [Mobile](/docs/platforms/mobile/#how-mobile-apps-behave).
 
 {{< callout type="info" >}}
 `Hide()` only hides a window. It does not close it, and it does not make the

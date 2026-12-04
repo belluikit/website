@@ -47,8 +47,12 @@ draws a dot at each place.
 `Data` stores longitude, latitude pairs flat: `[lon0, lat0, lon1, lat1, ...]`.
 `SymbolSize` sets the dot size (default 6) and `Color` its colour. `Symbol`
 picks the marker. Unset or `SymbolCircle` draws circles; `SymbolRect`,
-`SymbolTriangle` and `SymbolDiamond` draw squares, as on a line series.
+`SymbolTriangle` and `SymbolDiamond` draw squares, triangles and diamonds, as
+on a line series.
 
+Each point has a tooltip and can be clicked, with or without a map under it.
+In the hit that a click handler or a tooltip formatter receives, `X` is the
+point's longitude and `Y` its latitude.
 
 When the chart has a `MapSeries`, every geographic series uses the map's
 projection, so the points follow the map as the user pans and zooms. Set
@@ -93,4 +97,5 @@ in translucent grey. `Min`, `Max` and `ColorStops` work as in a
 Set `MapCenter` and `MapZoom` to frame the regions, or add a `MapSeries`
 first to draw them over a tile map. Regions are filled without outlines. Every
 region with a value has a tooltip, placed on the region's shape in the
-GeoJSON.
+GeoJSON. In the hit that a click handler, a drill-down or a tooltip formatter
+receives, a region's name is the `Label` and its value is `Y`.

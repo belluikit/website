@@ -69,10 +69,10 @@ when it spans more than 20 degrees.
 ## Sankey
 
 A [`SankeySeries`](https://pkg.go.dev/github.com/belluikit/bellui/x/charts/series#SankeySeries)
-is meant to show quantities flowing from sources to targets, with the width of
-each link proportional to its value.
+shows quantities flowing from sources to targets, through any number of steps,
+with the width of each link proportional to its value.
 
-{{< screenshot name="charts-sankey" alt="A sankey diagram with three sources on the left and three targets on the right; the links are straight horizontal bands that do not meet the nodes they join" >}}
+{{< screenshot name="charts-sankey" alt="A sankey diagram with three sources on the left, the Docs page in the middle, and the Download and Blog pages on the right, joined by curved bands" >}}
 
 {{< example file="extensions/charts/series/sankey/main.go" region="sankey" >}}
 
@@ -82,14 +82,13 @@ by index, and each
 [`SankeyLink`](https://pkg.go.dev/github.com/belluikit/bellui/x/charts/series#SankeyLink)
 joins a `Source` index to a `Target` index with a `Value`.
 
-{{< callout type="warning" >}}
-The sankey diagram does not render correctly yet. It has only two
-columns: nodes that are only sources on the left, every other node on the
-right, so a flow with intermediate steps cannot be shown. Each link is drawn as
-a straight horizontal band at the height halfway between its two nodes, so a
-link between nodes at different heights does not meet either of them, as the
-screenshot shows. For flows, consider a [graph](#graph) instead.
-{{< /callout >}}
+The diagram has a column per step. A node is placed in the column after the
+last of its sources, and a node with no targets in the last column. A node is
+as tall as the larger of what flows in and what flows out of it, on one scale
+for the whole diagram. Each link is a curved band from the right edge of its
+source to the left edge of its target, in the source's colour, translucent. Links to a
+node that does not exist, from a node to itself, or with a value of 0 or less
+are not drawn.
 
 ## Graph
 

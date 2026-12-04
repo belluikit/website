@@ -19,7 +19,7 @@ ECharts' `option` object, the field names will look familiar.
 ## Install
 
 ```sh
-go get github.com/belluikit/bellui/x/charts@v1.5.0
+go get github.com/belluikit/bellui/x/charts@v1.9.0
 ```
 
 The module is split into packages. You import the ones you use:
@@ -75,6 +75,11 @@ out:
 
   {{< example file="extensions/charts/types/main.go" region="stacked" >}}
 
+  Bar series without a shared `Stack` stand
+  [side by side](basic/#bars-side-by-side). With the categories on the Y axis
+  and the values on the X axis, bar, line, pictorial, box plot and candlestick
+  series lie along the X axis: see [Horizontal bars](basic/#horizontal-bars).
+
 - **Self-laid-out series** (pie, gauge, radar, heatmap, funnel, treemap,
   sunburst, tree, sankey, graph, parallel, custom and the map series) ignore
   the axes and draw themselves in the whole plot area.
@@ -98,10 +103,14 @@ A config chooses the scale type and its range:
 - `axis.TypeCategory` labels each data index with a string from `Data`.
 - `axis.TypeValue` is a linear scale. Its range is computed from the data
   unless you set `Min` or `Max` (both are pointers, so nil means automatic).
+  A series with no values, or with every value missing, does not count.
 - `axis.TypeLog` is a base-10 logarithmic scale.
 - `axis.TypeTime` formats tick labels with `TimeFormat`, a Go time layout.
 - `SplitCount` is the number of tick intervals you would like (default 5); the
   scale rounds to readable values.
+
+A category X axis whose labels would run into each other writes only every
+n-th label, with its tick mark, the smallest n that fits.
 
 With no axes configured, a chart that needs them gets a category X axis and a
 value Y axis.
@@ -140,7 +149,6 @@ the top, and for offset axes.
 {{< callout type="info" >}}
 `axis.Config`'s `ShowLine`, `ShowTicks`, `ShowLabels` and `ShowSplitLine` are
 deprecated and have no effect. Use `Hide` and `SplitLine` instead.
-`Option.VisualMap` and `Option.Decal` are not applied by the chart either.
 {{< /callout >}}
 
 **Overlays** mark values on the plot in data coordinates: a reference line, a
@@ -158,14 +166,15 @@ room its axes need inside these margins.
 nearest data point. A
 [`TooltipConfig`](https://pkg.go.dev/github.com/belluikit/bellui/x/charts/component#TooltipConfig)
 changes that: `TooltipTriggerAxis` lists the line, bar, scatter and
-candlestick series at the pointer's X position, `TooltipTriggerNone` turns
-tooltips off, `Crosshair` chooses
+candlestick series at the pointer's X position (or its Y position, when the
+categories are on the Y axis), `TooltipTriggerNone` turns tooltips off, `Crosshair` chooses
 vertical, horizontal, both or no crosshair lines, and `Formatter` replaces the
 text. Clicking pins the tooltip.
 
 **Zoom** is enabled by setting `DataZoom` with `Enabled: true`. The scroll wheel zooms the X range
 around the pointer, + and − buttons appear on the chart, and once zoomed you
 drag to pan. `MinSpan` and `MaxSpan` limit the visible fraction of the data.
+`RescaleY` fits the Y axes to the data in view.
 
 {{< example file="extensions/charts/interact/main.go" region="zoom" >}}
 
@@ -191,7 +200,9 @@ enabled, dragging selects instead of panning.
 More interactions, each switched on in the `Option`:
 
 - **Legend.** Clicking a legend entry hides or shows that series. The legend
-  appears when you set `Legend` or when the chart has more than one series.
+  appears when you set `Legend`, when the chart has more than one series, or
+  when the legend has more than one entry. A radar
+  series with `DataNames` has an entry per row.
 - **Drilldown.** Set `Drilldown.DataProvider` to a function that returns a
   child `Option` for a clicked point. The chart shows the child with a
   breadcrumb trail back to the parent.
@@ -246,7 +257,10 @@ the chart, and `Build()` returns the `Option` instead.
 {{< example file="extensions/charts/builder/main.go" region="builder" >}}
 
 `builder.LineChart()`, `BarChart()`, `ScatterChart()` and `PieChart()` start
-with a suitable tooltip already set.
+with a suitable tooltip already set. `CategoryY` with `ValueX` makes a chart
+with [horizontal bars](basic/#horizontal-bars). `VisualMap` adds a
+[colour scale by value](interactive/#colours-by-value) that applies to every
+series unless you call `ForSeries`.
 
 ## Colours and themes
 
@@ -262,6 +276,12 @@ for the whole series implement
 whose `SeriesColor` returns that colour, or nil for the palette colour. Line,
 bar, scatter, effect scatter, box plot, pictorial, geo scatter, geo lines, 3D
 scatter and 3D line series implement it.
+
+Two options go beyond the palette. `Option.VisualMap` colours items by their
+value (see [Colours by value](interactive/#colours-by-value)). `Option.Decal`
+draws a pattern over bars, pie slices and the legend swatches of bar series, so
+they can be told apart without their colours (see
+[Bars side by side](basic/#bars-side-by-side)).
 
 ## Animation
 

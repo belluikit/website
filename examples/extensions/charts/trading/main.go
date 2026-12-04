@@ -77,14 +77,6 @@ func main() {
 
 	candles, volume, dates := market(120)
 
-	// A category axis labels every category, so keep one label in ten.
-	sparse := make([]string, len(dates))
-	for i := range dates {
-		if i%10 == 0 {
-			sparse[i] = dates[i]
-		}
-	}
-
 	//docs:start panes
 	// crosshair builds the hover behaviour both panes share: crosshair lines
 	// with value tags on the axes, and a text box only when the user clicks.
@@ -119,9 +111,10 @@ func main() {
 	}
 
 	price := chart.New(chart.Option{
-		Title:    &chart.Title{Text: "ACME", SubText: "Daily, 10- and 30-day moving averages"},
-		Tooltip:  priceTip,
-		DataZoom: &interact.ZoomConfig{Enabled: true, MinSpan: 0.1, MaxSpan: 1, ZoomSensitivity: 0.08},
+		Title:   &chart.Title{Text: "ACME", SubText: "Daily, 10- and 30-day moving averages"},
+		Tooltip: priceTip,
+		// RescaleY fits the price axis to the candles in view when zoomed in.
+		DataZoom: &interact.ZoomConfig{Enabled: true, MinSpan: 0.1, MaxSpan: 1, ZoomSensitivity: 0.08, RescaleY: true},
 		Grid:     grid(12, 30),
 		Color: []color.Color{
 			color.NRGBA{R: 120, G: 120, B: 120, A: 255}, // legend swatch for the candles
@@ -141,10 +134,11 @@ func main() {
 		Tooltip: volTip,
 		// Enabled: false gives the pane a zoom window that follows the group,
 		// without its own zoom buttons.
-		DataZoom: &interact.ZoomConfig{Enabled: false, MinSpan: 0.1, MaxSpan: 1},
+		DataZoom: &interact.ZoomConfig{Enabled: false, MinSpan: 0.1, MaxSpan: 1, RescaleY: true},
 		Grid:     grid(6, 26),
-		XAxis:    []axis.Config{{Type: axis.TypeCategory, Data: sparse}},
-		YAxis:    []axis.Config{{Type: axis.TypeValue, SplitCount: 2}},
+		// The axis writes as many of the dates as fit, every n-th one.
+		XAxis: []axis.Config{{Type: axis.TypeCategory, Data: dates}},
+		YAxis: []axis.Config{{Type: axis.TypeValue, SplitCount: 2}},
 		Series: []series.Series{
 			&series.BarSeries{Data: volume, BarWidth: 0.7},
 		},
@@ -171,11 +165,13 @@ func main() {
 
 	//docs:start events
 	price.Events.On(interact.EventDrawingCreated, func(evt interface{}) {
+		// The chart is back on Select, with the new drawing selected.
 		e := evt.(interact.DrawingEvent)
-		// Tools stay active after a drawing. Go back to Select, so the user
-		// can move or delete the new drawing. The toolbar follows.
-		price.SetDrawingTool(interact.DrawingToolNone)
 		status.SetText(fmt.Sprintf("Created %s at %v", e.DrawingID, e.Drawing.DataPoints()))
+	})
+	price.Events.On(interact.EventDrawingMoved, func(evt interface{}) {
+		e := evt.(interact.DrawingEvent)
+		status.SetText(fmt.Sprintf("Moved %s to %v", e.DrawingID, e.Drawing.DataPoints()))
 	})
 	price.Events.On(interact.EventDrawingSelected, func(evt interface{}) {
 		status.SetText(fmt.Sprintf("Selected %s", evt.(interact.DrawingEvent).DrawingID))

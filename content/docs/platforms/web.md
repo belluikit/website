@@ -1,13 +1,13 @@
 ---
 title: Web
-description: Build your app to WebAssembly, serve it, and choose between WebGPU and WebGL in the browser.
+description: Build your app to WebAssembly, serve it, and know what a browser without WebGPU shows.
 weight: 3
 ---
 
 A Bellui app can run in a web browser. Go compiles it to WebAssembly (a binary
 format browsers can run), and the app draws into a canvas element on the page.
-Rendering uses the browser's WebGPU by default, or WebGL with the `gl` build
-tag.
+Rendering uses the browser's WebGPU. A WebGL build, made with the deprecated
+`gl` build tag, exists for browsers without WebGPU.
 
 ## The quickest way: bellui serve
 
@@ -57,7 +57,7 @@ The `wasm` folder it creates is a complete static site:
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | The page. It shows your icon and a loading message, checks that the browser supports WebGPU (or WebGL, for a build with `-tags gl`) and says so if it does not, loads the app, and hides the loading screen when the app creates its canvas. It also credits the gopher artwork on the loading screen, which its licence requires. |
+| `index.html` | The page. It shows your icon and a loading message, checks that the browser supports WebGPU (or WebGL, for a build with the deprecated `-tags gl`) and says so if it does not, loads the app, and hides the loading screen when the app creates its canvas. It also credits the gopher artwork on the loading screen, which its licence requires. |
 | `<Name>.wasm` | Your compiled app. |
 | `wasm_exec.js` | Go's WebAssembly loader, copied from your Go installation. |
 | `icon.png`, `light.css`, `dark.css`, spinners | Page icon and loading-screen styling, in the user's light or dark preference. |
@@ -72,7 +72,7 @@ You can also build with the Go tool and write your own page:
 
 ```sh
 GOOS=js GOARCH=wasm CGO_ENABLED=0 go build -o app.wasm .              # WebGPU
-GOOS=js GOARCH=wasm CGO_ENABLED=0 go build -tags gl -o app.wasm .     # WebGL
+GOOS=js GOARCH=wasm CGO_ENABLED=0 go build -tags gl -o app.wasm .     # WebGL (deprecated)
 ```
 
 The web build uses no C code. If your environment sets `CGO_ENABLED=1`, the
@@ -97,24 +97,34 @@ renderer reads the WebAssembly memory through it.
 
 The `index.html` that `bellui package -os web` writes does this already.
 
-## WebGPU or WebGL
+## Browsers without WebGPU
 
-| | WebGPU (default) | WebGL (`-tags gl`) |
+| | WebGPU (default) | WebGL (`-tags gl`, deprecated) |
 | --- | --- | --- |
 | Browser support | Browsers with WebGPU enabled | Browsers with WebGL |
 | Page requirement | A secure context: HTTPS, or `http://localhost` | None beyond WebGL |
-| Status | Verified in Chromium | The long-standing renderer |
+| Status | Verified in Chromium | Deprecated, still maintained and tested |
 
 WebGPU is only available to pages in a **secure context**. `bellui serve` on
 `localhost` counts as secure; a page served over plain HTTP from another
-address does not, and WebGPU is not available to it. The page that `bellui`
-writes then says that a secure page is needed, rather than that the browser
-lacks WebGPU. Serve production builds over HTTPS, or use the WebGL build if
-you cannot. To try a build on another device, see
+address does not, and WebGPU is not available to it. Serve production builds
+over HTTPS. To try a build on another device, see
 [Opening the app on a phone](#opening-the-app-on-a-phone).
 
+The `index.html` that `bellui` writes checks for WebGPU before it loads the
+app, and asks the browser for a WebGPU adapter as well. A browser can offer
+WebGPU and still give a page no adapter. When the check fails, the app does
+not start, and the loading screen shows one of two messages instead:
+
+- on a page that is not secure: "WebGPU needs a secure page: open this app
+  over https, or at localhost on this computer."
+- otherwise: "This browser does not support WebGPU, which this application
+  needs. Try a recent version of Chrome, Edge or Safari."
+
 There is no automatic fallback at run time: the renderer is chosen when you
-build. To reach browsers without WebGPU, publish the WebGL build.
+build. The OpenGL renderer is [deprecated](/develop/rendering/), but if you
+must reach browsers without WebGPU, you can still publish a WebGL build, made
+with `-tags gl`.
 
 ## How the browser changes things
 

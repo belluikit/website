@@ -1,6 +1,6 @@
 ---
 title: Right-to-left languages
-description: Translate an app into Arabic, Hebrew, Persian or Urdu, what Bellui mirrors for you, what it does not, fonts, and the text-direction limits of v1.5.0.
+description: Translate an app into Arabic, Hebrew, Persian or Urdu, what Bellui mirrors for you, what it does not, fonts, and the limits of mixed-direction text.
 weight: 4
 ---
 
@@ -10,7 +10,7 @@ the right, labels on the right of their fields, the first item of a row on
 the right. Bellui does most of this for you, from the user's locale. This
 page covers what you still have to do as a translator, and what to check.
 
-{{< screenshot name="localisation-rtl" alt="An order form in Arabic. The back arrow and the title are on the right of the top bar and the arrow points right. Field labels are on the right of their fields, the check box is on the right of its label, and the Previous button is to the right of Next. The progress bar still fills from the left. The line mixing Arabic with the Latin text Bellui 1.0 and the number 1024 shows its pieces in the wrong order." >}}
+{{< screenshot name="localisation-rtl" alt="An order form in Arabic. The back arrow and the title are on the right of the top bar and the arrow points right. Field labels are on the right of their fields, the check box is on the right of its label, and the Previous button is to the right of Next. The progress bar fills from the right. The line mixing Arabic with the Latin text Bellui 1.0 and the number 1024 shows its pieces in the wrong order." >}}
 
 The screenshot is the example program further down. Most of it is right.
 The sentence under the check box is not: see
@@ -62,7 +62,7 @@ items of the text edit menu, in 15 languages. Arabic, Hebrew, Persian and
 Urdu are not among them. Your file can translate these messages, because
 Bellui looks them up the same way as yours: add the IDs from Bellui's
 English file,
-[`lang/translations/base.en.pxf`](https://github.com/belluikit/bellui/blob/v1.5.0/lang/translations/base.en.pxf),
+[`lang/translations/base.en.pxf`](https://github.com/belluikit/bellui/blob/v1.9.0/lang/translations/base.en.pxf),
 to your own. The month names use IDs such as `march`, and the weekday
 initials at the top of the calendar use IDs such as `monday.narrow`. Each
 message you leave out shows in English.
@@ -141,7 +141,7 @@ appears on screen, not through the characters in stored order.
 ### Mixed Arabic and Latin text
 
 {{< callout type="warning" >}}
-In Bellui v1.5.0, a line that mixes right-to-left text with Latin words,
+In Bellui v1.9.0, a line that mixes right-to-left text with Latin words,
 digits or punctuation is often drawn with its pieces in the wrong order. This
 affects labels, entries, rich text and `canvas.Text`.
 {{< /callout >}}
@@ -185,6 +185,9 @@ Under a right-to-left layout, Bellui mirrors:
   and the flex boxes place their first child on the right. A wrapping layout
   starts each new row at the right edge too. A form puts its labels on the
   right of the fields.
+- **Split containers.** A horizontal `Split` puts its leading pane on the
+  right, and a horizontal `Paned` its first pane. Dividers drag the way the
+  layout reads, and `Split.Offset` is still the leading pane's share.
 - **Text alignment.** Text aligned to the leading edge, the default for
   labels and entries, sits on the right.
 - **Widgets laid out in a row**, among them the top and bottom app bars, the
@@ -195,38 +198,52 @@ Under a right-to-left layout, Bellui mirrors:
   first option rightmost. A
   button with an icon puts the icon on the right of its text. `Select`
   shows its arrow on the left.
+- **Button alignment.** `ButtonAlignLeading` puts a button's icon and text
+  at the right edge, and `ButtonAlignTrailing` at the left. `Accordion`
+  headers start at the right.
+- **Sliders and progress bars.** A horizontal `Slider`, `RangeSlider`,
+  `ProgressBar` and `ProgressBarInfinite` run from the right: the minimum is
+  at the right end and a bar fills leftwards.
+- **Lists, tables and trees.** A selected `List` row's accent bar is at its
+  right edge. A `Table` puts its header column and sticky columns at the
+  right, with column 0 beside them, and an overflowing table opens at its
+  first columns. `Tree`, `FileTree` and `TreeView` rows indent from the
+  right, with the expand arrow, indent guides and loading indicator mirrored.
+  A `TreeView`'s hover buttons are at the left end of the row.
 - **Menus.** A menu item's check mark, icon and label start on the right,
   and its shortcut and submenu arrow sit on the left. Submenus open to the
   left of their item, or to the right when there is no room. In a pop-up
   menu, Left opens a submenu and Right closes it.
 - **The navigation drawer** opens from the right by default, and each row
   starts at the right: the icon against the right edge, the label to its left.
-- **Directional icons.** `NavigateBack`, `NavigateNext`, `MenuExpand`,
-  `MailReply`, `MailReplyAll` and `MailForward` are drawn mirrored, so a back
-  arrow points right. See [Icons](/docs/theming/icons/).
+- **Directional icons.** 21 theme icons are drawn mirrored, so a back arrow
+  points right. Among them are back and next, reply and forward, send, undo
+  and redo, copy, login and logout, help, list and the volume icons. The list
+  is on [Icons](/docs/theming/icons/#directional-icons).
 - **Keyboard.** Tab moves focus through each row from right to left. In a
-  `Select` and a `GridWrap`, the left and right arrow keys swap.
+  `Select`, a `GridWrap` and a `Table`, the left and right arrow keys swap.
+  On a slider, the Left arrow raises the value. In a tree, Left opens a
+  branch, and Right closes it or goes to the parent.
 - **Scrolling.** A horizontally scrolling area starts at its right-hand end.
+  The vertical scroll bar is on the left, in every scroller, including
+  lists, tables, trees and multi-line entries.
 
 ## What does not mirror
 
-These keep their left-to-right arrangement in a right-to-left app in v1.5.0.
-Check each one you use:
+These keep their left-to-right arrangement in a right-to-left app. Check
+each one you use:
 
-- **Sliders and progress bars** fill from the left, and a slider's minimum
-  is on the left.
-- **`Split`** keeps its leading pane on the left.
-- **`Tree`** keeps the expand arrow on the left of each row.
-- **`Table`** keeps column 0 on the left.
-- **Buttons with `ButtonAlignLeading`**, including `Accordion` headers, keep
-  their content on the left.
 - **All other icons**: media controls such as play, fast forward and skip,
-  undo and redo, and every icon or image you supply. Mirror your own
-  artwork yourself when it points in a reading direction.
+  and every icon or image you supply. Mirror your own artwork yourself when
+  it points in a reading direction.
 - **Your own layouts and drawings.** Objects you position yourself, in a
   custom layout or a container without a layout, stay where you put them.
   [Custom layouts](/docs/theming/right-to-left/#custom-layouts) explains how
   to mirror them.
+
+A widget that mirrors can be kept left to right: wrap it in a
+[`DirectionScope`](/docs/theming/right-to-left/#keep-part-of-the-window-in-one-direction)
+with `bellui.DirectionLTR`. A media player's seek bar is a common case.
 
 ## Numbers and dates
 

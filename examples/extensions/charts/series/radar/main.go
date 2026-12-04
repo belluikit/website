@@ -31,8 +31,10 @@ func main() {
 					{8, 6, 9, 5, 7},
 					{5, 9, 4, 9, 4},
 				},
-				ShowArea: true,
-				Opacity:  0.25,
+				// Names for the rows: the legend lists them, and hides each on a click.
+				DataNames: []string{"Laptop A", "Laptop B"},
+				ShowArea:  true,
+				Opacity:   0.25,
 			},
 		},
 	})

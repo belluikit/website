@@ -64,6 +64,11 @@ holds the limits. `MinSpan` and `MaxSpan` are the smallest and largest part of
 the data the user can show, as fractions from 0 to 1. `ZoomSensitivity`
 scales each wheel step.
 
+By default the Y axes keep the range of all the data while the user zooms. Set
+`RescaleY` to make them fit the data in view instead, so that a zoom into a
+quiet stretch fills the plot. A `Min` or `Max` that an axis sets for itself
+stays as it is.
+
 The visible part is a
 [`DataWindow`](https://pkg.go.dev/github.com/belluikit/bellui/x/charts/interact#DataWindow):
 `Start` and `End`, also fractions of the full range. Read it with
@@ -88,9 +93,9 @@ range:
 {{< callout type="info" >}}
 Some things to know about zoom:
 
-- Only the X axis zooms. The Y axis keeps the range of all the data, as the
-  screenshot shows: the visible values stay between 1000 and 1400 while the
-  axis runs from 800 to 2000.
+- Only the X axis zooms. Without `RescaleY`, the Y axis keeps the range of all
+  the data, as the screenshot shows: the visible values stay between 1000 and
+  1400 while the axis runs from 800 to 2000.
 - Bars, candlesticks, box plots and pictorial bars get wider as a zoom shows
   fewer of them.
 - `SetZoomWindow` does nothing on a chart without `DataZoom`.
@@ -193,9 +198,13 @@ way up.
 
 A timeline steps through a sequence of charts, one per year for example.
 [`component.TimelineState`](https://pkg.go.dev/github.com/belluikit/bellui/x/charts/component#TimelineState)
-keeps the current step and plays through the steps on a timer. It has no user
-interface of its own and is not attached to a chart: it calls your function
-with each step's index, and your function sets the chart.
+keeps the current step and plays through the steps on a timer. It is not
+attached to a chart: it calls your function with each step's index, and your
+function sets the chart.
+[`component.TimelineControls`](https://pkg.go.dev/github.com/belluikit/bellui/x/charts/component#TimelineControls)
+is a widget for it: buttons to step back, play or pause and step forward, a
+slider over the steps, and the name of the current step. Place it anywhere,
+usually under the chart.
 
 {{< example file="extensions/charts/timeline/main.go" region="timeline" >}}
 
@@ -210,29 +219,52 @@ How it behaves:
 - Every step, and your function, runs on the UI thread, during playback too,
   so your function can update the chart and widgets directly. Call `Play`,
   `Stop` and the step methods from the UI thread as well.
-- Stop playback before stepping by hand, as the example does.
-- `TimelineConfig.AutoPlay` has no effect yet: call `Play` yourself.
+- `TimelineConfig.AutoPlay` starts playback when the controls are first
+  shown. A timeline without controls starts when you call `Play`.
+- The labels you pass to `NewTimelineControls` name the steps. A step without
+  a label shows its number and the total, such as "3 / 5".
+- Playback that the controls started pauses when they leave the window, or the
+  window closes, and goes on when they are shown again. Pressing play at the
+  last step of a timeline without `Loop` starts again from the first.
+
+{{< callout type="info" >}}
+`TimelineControls` is experimental: it may change in a later release. To build
+controls of your own, call the `TimelineState` methods above from your own
+buttons. Those are the stable way to drive a timeline.
+{{< /callout >}}
 
 With `Animation: true` in each option, `SetOption` animates from one step to
 the next.
 
 ## Colours by value
 
-`Option.VisualMap` takes a list of
+`Option.VisualMap` colours, and can size, each item of a series by its value.
+It takes a list of
 [`component.VisualMapConfig`](https://pkg.go.dev/github.com/belluikit/bellui/x/charts/component#VisualMapConfig),
-which describe a colour scale from `Min` to `Max`. The chart does not use
-them yet: setting `Option.VisualMap`, or calling `VisualMap` on the builder,
-changes nothing on screen.
+each a scale from `Min` to `Max`:
 
-The config's own methods do work. `MapColor` returns the colour for a value,
-blending between the colours in `InRange.Colors`, and `MapSize` returns a size
-between `InRange.SymbolSizeMin` and `SymbolSizeMax`. Values outside `Min` and
-`Max` get the colour or size at the nearest end. Use them where a series
-takes a colour per item, such as pie slices:
-
-{{< screenshot name="charts-visualmap" alt="A pie chart of errors by service whose slices run from pale orange for few errors to deep orange for the most, billing" >}}
+{{< screenshot name="charts-visualmap" alt="A bar chart of errors by service whose bars run from pale orange for few errors to deep orange for the most, billing" >}}
 
 {{< example file="extensions/charts/visualmap/main.go" region="visualmap" >}}
 
-A heatmap has a colour scale of its own, `ColorStops`; see
-[Heatmap](../statistical/#heatmap).
+- `InRange.Colors` is the colour scale. A value gets the colour at its place
+  between `Min` and `Max`, blended between the two nearest colours.
+- `InRange.SymbolSizeMin` and `SymbolSizeMax` size points and line symbols
+  the same way.
+- Values outside `Min` and `Max` get the colour or size at the nearest end.
+- `Dimension` chooses what is mapped: 0, the default, is the value, and 1 is
+  X, which for a series without X values is the item's index.
+- `SeriesIndex` chooses the series. Set it to -1 for all of them. Its zero
+  value maps only the first series. The builder's `VisualMap` maps every
+  series unless you call `ForSeries`.
+
+A VisualMap colours the bars of bar series, the points of scatter and effect
+scatter series, the symbols of line series, and the cells of a heatmap that
+sets no `ColorStops`. The mapped colour wins over a colour the series sets for
+itself. A line keeps its own colour; only its symbols are mapped. The tooltip's
+marker shows the colour the item is drawn in. When several configs apply to a
+series, the last one that sets a colour, or a size, wins.
+
+For a series that a VisualMap does not colour, such as a pie, call the
+config's own `MapColor` and `MapSize` and set the colours yourself, for
+example in `PieDataItem.Color`.

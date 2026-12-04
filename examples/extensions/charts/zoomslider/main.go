@@ -26,9 +26,8 @@ func main() {
 	days := make([]string, 365)
 	visits := make([]float64, 365)
 	for i := range days {
-		if i%30 == 0 {
-			days[i] = fmt.Sprintf("Day %d", i+1)
-		}
+		// Every day has a label. The axis writes as many as fit.
+		days[i] = fmt.Sprintf("Day %d", i+1)
 		visits[i] = 1000 + 400*math.Sin(float64(i)/58) + 150*math.Sin(float64(i)/3.5) + 2*float64(i)
 	}
 

@@ -78,12 +78,14 @@ you are zoomed in, and the **+**, **−** and **Reset** buttons sit at the top
 right of the pane. [Zoom](../interactive/#zoom) has the details. Three things
 matter for price charts:
 
-- The Y axis keeps the range of all the data. Zooming into a quiet week does
-  not stretch it to fill the pane.
+- By default the Y axis keeps the range of all the data, so zooming into a
+  quiet week does not stretch it to fill the pane. The example sets
+  `RescaleY` on both panes, so their Y axes fit the candles and bars in view.
 - Candles and bars get wider as a zoom shows fewer of them.
-- A category axis writes a label under every category. With 120 days that is
-  unreadable, so the example passes a label for every tenth day and empty
-  strings for the rest.
+- A category X axis whose labels would run into each other writes only every
+  n-th one, with its tick mark, and the n is as small as fits. Which ones it
+  writes goes by the category, so they do not change while the user pans. The
+  example passes every date to the volume pane and lets the axis choose.
 
 To add candles as they arrive, see [Live data](../#live-data). In a group,
 append to every pane, so the panes keep the same number of points.
@@ -138,9 +140,15 @@ While a two- or three-click drawing is in progress, a preview follows the
 pointer. A new drawing takes its colour from a fixed set of six, picked by how
 many drawings the chart already has.
 
-A tool stays active after a drawing is finished, so the user can draw several
-in a row. The example switches back to selecting after each one, and the
-toolbar follows.
+A tool draws one drawing. Then the chart goes back to selecting
+(`DrawingToolNone`), with the new drawing selected, so the user can move or
+delete it straight away. The toolbar follows. To let the user draw several in
+a row, set `Option.KeepDrawingTool`: the tool then stays active until the user
+picks another. The Measure tool leaves nothing behind, so it stays active
+either way.
+
+Drawings are clipped to the plot. When the chart is zoomed, a line or a box
+that reaches past the plot's edge stops there.
 
 ### Selecting, moving and deleting
 
@@ -159,18 +167,21 @@ anywhere else pins the tooltip, as usual.
 
 Each handler receives an
 [`interact.DrawingEvent`](https://pkg.go.dev/github.com/belluikit/bellui/x/charts/interact#DrawingEvent)
-with the `DrawingID` and, for `EventDrawingCreated`, the `Drawing` itself:
+with the `DrawingID` and, for `EventDrawingCreated` and `EventDrawingMoved`,
+the `Drawing` itself:
 
-- `EventDrawingCreated` fires when the user finishes a drawing. It arrives on
-  the UI thread, so the handler can update widgets.
+- `EventDrawingCreated` fires when the user finishes a drawing, and when you
+  call `AddDrawing`. It arrives on the UI thread, so the handler can update
+  widgets.
+- `EventDrawingMoved` fires when the user has dragged a drawing to another
+  place, once, when the drag ends.
 - `EventDrawingSelected` fires when the user clicks a drawing.
 - `EventDrawingDeleted` fires when the user presses Delete, when you call
   `RemoveDrawing`, and once for each drawing that `ClearDrawings` or
   **Clear All** removes.
 
-Nothing fires when a drawing is moved or when you call `AddDrawing`. To keep a
-saved copy current, save again when the user is done, for example when the
-window closes.
+Together, the created, moved and deleted events tell you when the user adds,
+moves or removes a drawing, so you can save a copy on each one.
 
 ## Drawings from code
 
@@ -224,6 +235,10 @@ them:
 
 Things to know when you save drawings:
 
+- **Restoring fires created events.** `AddDrawing` sends
+  `EventDrawingCreated` for each drawing it adds. If your app saves on that
+  event, it saves again while it restores. Ignore the event while you restore,
+  or save only after the user's own changes.
 - **IDs can be kept.** The chart names the drawings the user makes
   `drawing-1`, `drawing-2` and so on, and skips any ID a drawing on the chart
   already has. A restored drawing keeps its saved ID without clashing with

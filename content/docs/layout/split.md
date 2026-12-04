@@ -30,6 +30,10 @@ user drags the divider, the `Offset` field follows.
 If you hide one pane, the other one gets all the space and the divider is
 not shown.
 
+In a right-to-left layout, a horizontal split puts the leading pane on the
+right, and the divider drags the way the layout reads. `Offset` is still the
+leading pane's share. A vertical split is the same in both directions.
+
 ## Paned
 
 {{< example file="layout/split/main.go" region="paned" >}}
@@ -40,7 +44,9 @@ default, and gets a share of the space in proportion to its weight.
 `SetWeight(i, w)` changes one weight. `AddPanel` appends a pane and
 `RemovePanel(i)` removes one.
 
-As with Split, no pane is made smaller than its minimum size.
+As with Split, no pane is made smaller than its minimum size. In a
+right-to-left layout, a horizontal `Paned` runs from right to left: the
+first pane is on the right.
 
 ## Panes that shrink
 
