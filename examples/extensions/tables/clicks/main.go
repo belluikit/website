@@ -49,7 +49,7 @@ func main() {
 	//docs:end click
 
 	//docs:start minsize
-	// Ten rows or so, as wide as the page.
+	// The header and seven rows, as wide as the page.
 	grid.SetMinSize(geo.NewSize(0, 360))
 	page := container.NewVScroll(container.NewVBox(first, playing, grid))
 	//docs:end minsize
