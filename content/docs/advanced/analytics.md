@@ -81,7 +81,8 @@ starts and at every `Reset`, and never saved as an identity.
 ## When events are sent
 
 `Track` never touches the network. It adds the event to a queue and returns.
-The queue is sent in one request when any of these happens:
+The queue is sent when any of these happens, in one request unless the backend
+[limits how many events a request holds](#limit-the-events-in-a-request):
 
 | Trigger | Default | Change it with |
 | --- | --- | --- |
@@ -124,7 +125,8 @@ delivers one batch per call. Two are included:
   instance. `Identify` becomes a `$identify` event.
 - [`analytics/ga4`](https://pkg.go.dev/github.com/belluikit/bellui/analytics/ga4):
   `ga4.New(measurementID, apiSecret)` for the Google Analytics 4 Measurement
-  Protocol. It sends at most 25 events per request and splits larger batches.
+  Protocol. It sends at most 25 events per request, so a longer queue takes
+  several.
 
 Both need an ID for the client. They use the ID you passed to `Identify` and
 fall back to the session ID, so they never create one either.
@@ -142,6 +144,19 @@ For an HTTP backend,
 [`analytics.PostJSONGzip`](https://pkg.go.dev/github.com/belluikit/bellui/analytics#PostJSONGzip)
 encodes a value as JSON, gzips it and posts it in one request. It returns an
 error for any status outside 2xx and gives up after 30 seconds.
+
+### Limit the events in a request
+
+The queue can hold up to 1000 events after a long time offline. If your backend
+refuses a request that big, give the sink a `MaxBatch` method, which makes it an
+[`analytics.BatchLimiter`](https://pkg.go.dev/github.com/belluikit/bellui/analytics#BatchLimiter):
+
+{{< example file="advanced/analytics/main.go" region="limit" >}}
+
+The tracker then calls `Send` several times, oldest events first, with at most
+that many events each time. If one call fails, its events and the ones after it
+stay in the queue for the next try. Those already delivered are not sent again.
+A `MaxBatch` of zero means no limit.
 
 ## Automatic tap capture
 

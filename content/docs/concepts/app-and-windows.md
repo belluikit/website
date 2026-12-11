@@ -105,3 +105,29 @@ and the app keeps running. See [Mobile](/docs/platforms/mobile/#how-mobile-apps-
 `Hide()` only hides a window. It does not close it, and it does not make the
 app quit.
 {{< /callout >}}
+
+## Follow the app's lifecycle
+
+`a.Lifecycle()` runs your functions when the app starts and stops, and when it
+goes to the background and comes back:
+
+{{< example file="concepts/lifecycle/main.go" region="hooks" >}}
+
+On the desktop and the web, the app is in the background while none of its
+windows has the focus. It keeps running and drawing. On a phone, the system may
+stop the app soon after it leaves the foreground, so save state then. See
+[Mobile](/docs/platforms/mobile/#device-orientation-and-lifecycle).
+
+Each `SetOn...` method holds one function, and a second call replaces the
+first. That suits the app itself. Code that the app only uses, such as a
+library, should add a function instead, with
+[`bellui.ObservableLifecycle`](https://pkg.go.dev/github.com/belluikit/bellui#ObservableLifecycle).
+It is an optional interface, so check for it:
+
+{{< example file="concepts/lifecycle/main.go" region="library" >}}
+
+- There is an `AddOn...` method for each `SetOn...` one: `AddOnStarted`,
+  `AddOnStopped`, `AddOnEnteredForeground` and `AddOnExitedForeground`.
+- Added functions run after the one the app set, in the order they were added.
+  The app can set or change its own at any time without removing them.
+- Each method returns a function that removes what it added.

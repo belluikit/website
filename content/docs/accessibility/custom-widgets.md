@@ -48,8 +48,8 @@ How the platforms use these:
   through them, so your widget keeps control of the step size. On macOS,
   VoiceOver's press command runs `press`, `toggle`, `select` or `dismiss`.
 - **Other actions**, such as `rename` or `delete`, appear in the screen
-  reader's extra actions menu on macOS, Linux and Android. Windows and iOS
-  do not show them.
+  reader's extra actions menu on macOS, Linux, Android and iOS. Windows does
+  not show them.
 - **Disabled** does not need reporting. If your widget implements
   `core.Disableable` (it has `Disable`, `Enable` and `Disabled` methods),
   Bellui adds `StateDisabled` when it is disabled.

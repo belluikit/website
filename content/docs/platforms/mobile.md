@@ -59,6 +59,10 @@ state, because the system may stop the app afterwards without warning.
 
 {{< example file="platforms/mobile/main.go" region="lifecycle" >}}
 
+Each of these methods holds one function. A library that needs the same events
+adds its own beside the app's: see
+[Follow the app's lifecycle](/docs/concepts/app-and-windows/#follow-the-apps-lifecycle).
+
 ## The on-screen keyboard
 
 The on-screen keyboard appears when a widget that accepts typing gets focus,

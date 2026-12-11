@@ -26,11 +26,28 @@ func (logSink) Send(batch []analytics.Event) error {
 
 //docs:end sink
 
+//docs:start limit
+// httpSink posts each batch to a server of your own.
+type httpSink struct{ url string }
+
+func (s httpSink) Send(batch []analytics.Event) error {
+	return analytics.PostJSONGzip(s.url, nil, batch)
+}
+
+// MaxBatch is the most events the server takes in one request.
+func (s httpSink) MaxBatch() int { return 100 }
+
+//docs:end limit
+
 //docs:start choose
-// sink picks PostHog when a project key is configured, else the log sink.
+// sink picks PostHog when a project key is configured, your own server when
+// its address is, else the log sink.
 func sink() analytics.Sink {
 	if key := os.Getenv("POSTHOG_KEY"); key != "" {
 		return posthog.New(key)
+	}
+	if url := os.Getenv("ANALYTICS_URL"); url != "" {
+		return httpSink{url: url}
 	}
 	return logSink{}
 }
