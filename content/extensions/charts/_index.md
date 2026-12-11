@@ -19,7 +19,7 @@ ECharts' `option` object, the field names will look familiar.
 ## Install
 
 ```sh
-go get github.com/belluikit/bellui/x/charts@v1.9.0
+go get github.com/belluikit/bellui/x/charts@{{% version "bellui/x/charts" %}}
 ```
 
 The module is split into packages. You import the ones you use:

@@ -1,0 +1,27 @@
+{{- /*
+  Prints the version of a belluikit module the site documents, read from the
+  go.mod files the examples compile against. Bumping those pins moves every
+  version on the site, and no page can name one the examples were not checked
+  with.
+
+    {{% version %}}                the toolkit:  v1.2.3
+    {{% version "bellui/x/dag" %}} any other module, by its path under
+                                   github.com/belluikit/
+
+  Works inside code blocks and link targets. A module neither go.mod requires
+  fails the build, and so do two that disagree.
+*/ -}}
+{{- $mod := printf "github.com/belluikit/%s" (.Get 0 | default "bellui") -}}
+{{- $re := printf `(?m)^(?:require)?[ \t]*%s (v\S+)` (replaceRE `\.` `\.` $mod) -}}
+{{- $found := slice -}}
+{{- range slice "examples/go.mod" "examples/extensions/go.mod" -}}
+  {{- range findRESubmatch $re (readFile .) -}}
+    {{- $found = $found | append (index . 1) -}}
+  {{- end -}}
+{{- end -}}
+{{- $found = uniq $found -}}
+{{- if ne (len $found) 1 -}}
+  {{- errorf "version: want one version of %s in the examples' go.mod files, found %v (%s)" $mod $found .Position -}}
+{{- else -}}
+  {{- index $found 0 -}}
+{{- end -}}

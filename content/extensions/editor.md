@@ -17,7 +17,7 @@ highlighting, or highlighting without a gutter.
 ## Install
 
 ```sh
-go get github.com/belluikit/bellui/x/editor@v1.9.0
+go get github.com/belluikit/bellui/x/editor@{{% version "bellui/x/editor" %}}
 ```
 
 ## A first editor

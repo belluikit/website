@@ -16,12 +16,12 @@ prebuilt FFmpeg libraries with it.
 ## Install
 
 ```sh
-go get github.com/belluikit/bellui/x/mmedia@v1.9.0
+go get github.com/belluikit/bellui/x/mmedia@{{% version "bellui/x/mmedia" %}}
 ```
 
-There is no FFmpeg to install. `x/mmedia` v1.9.0 requires `goffmpeg`
-v0.15.0, which brings the FFmpeg libraries for your platform as a Go module
-(`goffmpeg-libs` v0.11.0). They are published for macOS, Linux and Windows on
+There is no FFmpeg to install. `x/mmedia` {{% version "bellui/x/mmedia" %}} requires
+`goffmpeg` {{% version "goffmpeg" %}}, which brings the FFmpeg libraries for your platform as a Go module
+(`goffmpeg-libs` {{% version "goffmpeg-libs/darwin_arm64" %}}). They are published for macOS, Linux and Windows on
 amd64 and arm64, Android, iOS and the iOS Simulator.
 
 FFmpeg comes as shared libraries, not linked into your executable. A user can
@@ -402,7 +402,7 @@ to `manifest.pxf`:
 ## Renderers
 
 Video plays under both [renderers](/develop/rendering/): the default WebGPU
-one, and the [deprecated](https://github.com/belluikit/bellui/blob/v1.9.0/docs/webgpu.md#the-gl-backend-is-deprecated) OpenGL one (`-tags gl`). Under both, each new frame updates the
+one, and the [deprecated](https://github.com/belluikit/bellui/blob/{{% version %}}/docs/webgpu.md#the-gl-backend-is-deprecated) OpenGL one (`-tags gl`). Under both, each new frame updates the
 picture's GPU texture in place rather than creating a new one. The decoder
 converts each frame straight into a set of frames allocated once, so
 playback allocates no memory per frame.

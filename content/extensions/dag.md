@@ -22,7 +22,7 @@ and cards styled by a `NodeStyler` (see [Node appearance](#node-appearance)).
 ## Install
 
 ```sh
-go get github.com/belluikit/bellui/x/dag@v1.9.0
+go get github.com/belluikit/bellui/x/dag@{{% version "bellui/x/dag" %}}
 ```
 
 ## The graph model

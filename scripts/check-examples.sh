@@ -42,6 +42,14 @@ for f in $(cd examples && find . -name '*.go' ! -name '*_test.go' ! -path '*/sho
 	fi
 done
 
+# Install commands and source links take the version from these go.mod files,
+# through the version shortcode. One typed by hand would stay behind at the
+# next bump.
+if grep -rnE 'belluikit/bellui[^ ]*(@|/blob/)v[0-9]' content; then
+	echo "version typed by hand: use {{% version %}} (see README.md)"
+	status=1
+fi
+
 n=$(cd examples && find . -name '*.go' ! -name '*_test.go' | wc -l | tr -d ' ')
 echo "== $n example files, $(printf '%s\n' "$refs" | grep -c .) referenced"
 exit $status

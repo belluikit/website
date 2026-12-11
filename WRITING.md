@@ -16,6 +16,8 @@
 - If the source and a doc comment disagree, the source wins; note the
   disagreement in your PR so the doc comment gets fixed in bellui.
 - Do not document something you could not confirm in the source. Leave it out.
+- Use `{{% version %}}` for the current version, never a number typed by hand.
+  Type a number only for a fact tied to it, such as "Before v1.16.0, …".
 
 ## Examples
 
