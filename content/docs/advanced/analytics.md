@@ -173,9 +173,10 @@ changes nothing about layout, look or input. `WithSampling(n)` records one in
 
 ## Gotchas
 
-- **`Attach` takes over the lifecycle hooks.** It sets all four callbacks on
-  `a.Lifecycle()`, replacing any you set before. If you set your own after
-  `Attach`, you replace the tracker's.
+- **`Attach` leaves your lifecycle hooks alone.** The tracker's handlers run
+  beside the ones you set on `a.Lifecycle()`, whether you set yours before or
+  after `Attach`. `Close` removes them. (Before v1.16.0, `Attach` replaced your
+  callbacks.)
 - **`Close` does not send.** Call `Flush` first if you want the queue
   delivered before the tracker stops.
 - **Labels are recorded as-is.** If a button's text contains something
