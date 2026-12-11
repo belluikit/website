@@ -43,6 +43,13 @@ window. The X axis is a category axis, one label per data point. The Y axis is
 a value axis whose range is computed from the data. `Animation: true` plays a
 short entrance animation the first time the chart is drawn.
 
+A chart has no natural size. In a layout that gives each child its minimum
+size, such as a `VBox` or a scrolling page, it would be 200 by 150. Call
+[`SetMinSize`](https://pkg.go.dev/github.com/belluikit/bellui/x/charts/chart#Chart.SetMinSize)
+to ask for more, or less. An axis you leave at 0 keeps its default:
+
+{{< example file="extensions/charts/minsize/main.go" region="minsize" >}}
+
 To change the chart later, call
 [`SetOption`](https://pkg.go.dev/github.com/belluikit/bellui/x/charts/chart#Chart.SetOption)
 with a new `Option`. When both the old and the new option have `Animation`

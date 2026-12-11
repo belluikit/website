@@ -80,6 +80,12 @@ app's theme first. A theme that does not define them gets built-in light and
 dark defaults. A run can also set `ForegroundColor` directly, a
 `BackgroundColor`, and bold, italic or underlined text.
 
+A comment or a string can be written in a right-to-left language. Set the run's
+`Direction` to `bellui.TextDirectionFirstStrong`, and it takes the direction of
+its first letter while the code around it stays in place. Neighbouring runs with
+the same `Direction` read as one piece. The highlighters that ship with the
+module already do this for strings and comments.
+
 ## The gutter
 
 A [`GutterProvider`](https://pkg.go.dev/github.com/belluikit/bellui/x/editor#GutterProvider)

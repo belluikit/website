@@ -65,6 +65,14 @@ spacing. When your data changes, call
 [`RefreshData`](https://pkg.go.dev/github.com/belluikit/bellui/x/tables#DataGrid.RefreshData)
 so the grid reads it again.
 
+A grid scrolls its own rows, so it works best where the layout gives it room, as
+the window does here. In a layout that gives each child its minimum size, such
+as a `VBox` on a scrolling page, it would show only its header and three rows.
+[`SetMinSize`](https://pkg.go.dev/github.com/belluikit/bellui/x/tables#DataGrid.SetMinSize)
+asks for more. An axis you leave at 0 keeps its default:
+
+{{< example file="extensions/tables/clicks/main.go" region="minsize" >}}
+
 ## Sorting and filtering
 
 Tap or click a header to sort by that column; tap again to reverse or clear
@@ -132,6 +140,14 @@ While `OnCellClicked` is set, the grid shows that its rows take taps. A press
 shows across the whole row. On the desktop, the row under the mouse is tinted
 and the cursor over it is a pointer. If only some cells do something, such as
 a column of delete icons, set `GridOptions.HideTapFeedback` to turn this off.
+
+[`ClickCell`](https://pkg.go.dev/github.com/belluikit/bellui/x/tables#DataGrid.ClickCell)
+does from code what a click on a cell does: it selects the cell and runs
+`OnCellClicked`. Without an `OnCellClicked`, or while the grid is disabled, it
+does nothing. It takes the row's place on screen, which `DisplayRow` finds for a
+row of your data:
+
+{{< example file="extensions/tables/clicks/main.go" region="click" >}}
 
 The arrow keys move the keyboard cursor, and the grid outlines the cursor's
 cell while it has keyboard focus. Tab moves to the next cell and Shift+Tab to
@@ -404,6 +420,21 @@ Each writes to an `io.Writer`, so you choose where the file goes.
 `+`, `-`, `@`, a tab or a carriage return. A spreadsheet app then shows the
 cell as text instead of running it as a formula. Numbers are written as they
 are.
+
+For a file that another program reads, you may want those cells unchanged. The
+[`export`](https://pkg.go.dev/github.com/belluikit/bellui/x/tables/export)
+package's `CSVWithOptions` and `TSVWithOptions` take a `KeepFormulas` option.
+They need the columns and the rows from you. A small type passes on the rows
+the grid shows:
+
+{{< example file="extensions/tables/export/main.go" region="rows" >}}
+
+{{< example file="extensions/tables/export/main.go" region="raw" >}}
+
+A column's `Field` is looked up only in rows that are a `map[string]any`. For
+struct rows, set its `ValueGetter`. Don't set `KeepFormulas` for a file that
+someone may open in a spreadsheet app: a cell typed by a stranger could then run
+as a formula.
 
 ## Touch screens
 

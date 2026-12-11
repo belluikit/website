@@ -228,6 +228,34 @@ the platform gives it. Over Bluetooth it is often 100 to 300 ms or more, and it
 varies by headset. Windows does not report it: there `OutputDelay` is zero and
 `CurrentTime` is ahead of the sound by the delay.
 
+### Headsets that hide their delay
+
+Some Bluetooth headsets do not tell the phone or computer about their own
+delay. The picture, and anything you draw at `CurrentTime`, then run ahead of
+the sound. Nothing on the device can measure the missing part, so let the user
+set it:
+
+{{< example file="extensions/mmedia/sync/main.go" region="sync" >}}
+
+[`SetExtraOutputDelay`](https://pkg.go.dev/github.com/belluikit/bellui/x/mmedia#SetExtraOutputDelay)
+adds to the delay the platform reports. `CurrentTime` and the picture move back
+by that much, and `OutputDelay` includes it, so do not subtract it again
+yourself.
+
+- It is one value for the whole app, and applies to every player at once. Set it
+  again when the user changes to another output, and set 0 for one that needs
+  none.
+- It is limited to one second. A negative value is for an output that plays
+  sooner than the platform reports.
+- `ExtraOutputDelay` returns the value in use.
+
+{{< callout type="warning" >}}
+This function is experimental: a later version may change or replace it, for
+example with a value for each output. If you would rather not depend on it,
+subtract the delay from `CurrentTime` in your own code. That corrects what you
+draw, but not a video's picture.
+{{< /callout >}}
+
 ## Audio only, video only
 
 [`AudioPlayer`](https://pkg.go.dev/github.com/belluikit/bellui/x/mmedia#AudioPlayer)

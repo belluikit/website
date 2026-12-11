@@ -37,7 +37,7 @@ screen readers. Make sure the tag reaches every build you ship.
 | Windows | UI Automation, used by Narrator and NVDA | Buttons, toggles, expand and collapse, selection, values and ranges, text, and grids. Announcements need Windows 10 version 1709 or later. Rename and delete actions are not exposed. |
 | Linux | AT-SPI2 over D-Bus, used by Orca | Written in Go, with no C library to install. When the desktop has no accessibility bus, it does nothing. |
 | Android | Android accessibility, used by TalkBack | Extra actions appear in TalkBack's actions menu. The tree is only built while an accessibility service is running. |
-| iOS | UIKit accessibility, used by VoiceOver | Supports activating, adjusting values, dismissing with the escape gesture, and editing text. |
+| iOS | UIKit accessibility, used by VoiceOver | Supports activating, adjusting values, dismissing with the escape gesture, and editing text. Extra actions appear in VoiceOver's actions rotor. |
 | Web | none | There is no screen-reader support in the browser build. |
 
 On every platform the screen reader gets the same information from the same
@@ -51,7 +51,8 @@ widget code:
 - **State**: checked, selected, expanded, disabled, focused, read-only,
   required, modal.
 - **Actions**: press, toggle, increment, decrement, expand, collapse,
-  select, dismiss, and for some widgets rename, delete, undo and redo.
+  select, dismiss, and for some widgets rename, delete, undo, redo and
+  changing a [text selection](#changing-a-text-selection).
 
 Most standard widgets describe themselves: buttons, checks, radio groups,
 switches, entries, selects, sliders, progress bars, lists, tables, trees,
@@ -64,7 +65,22 @@ Elements are listed in the order they appear in the widget tree, which is
 the order a screen reader reads them. Under a right-to-left layout the order
 stays the same and only the positions are mirrored.
 
-Things that are not described: decorative images and icons (`canvas.Image`,
-`widget.Icon`), and anything you draw yourself with canvas objects. Wrap them
+## Changing a text selection
+
+A screen reader cannot reach the handles that a finger drags to change a
+selection. So while some of its text is selected, an `Entry` offers four extra
+actions: extend or shrink the selection by a character, or by a word. The user
+finds them where the platform lists a control's other actions, such as
+VoiceOver's actions rotor or TalkBack's actions menu. Windows does not show
+them.
+
+The end of the selection that the cursor is on moves, and the other end stays.
+A read-only entry offers the actions too, so its text can be selected and
+copied. A password entry and a disabled one do not. You have nothing to set up.
+
+## What is not described
+
+Bellui does not describe decorative images and icons (`canvas.Image`,
+`widget.Icon`), or anything you draw yourself with canvas objects. Wrap them
 in a widget of your own if they carry meaning. See
 [Accessible custom widgets](custom-widgets/).

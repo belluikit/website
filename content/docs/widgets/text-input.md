@@ -73,6 +73,32 @@ selection) or moves the selection handles.
 - **Alignment and style.** `Alignment` aligns the text, and `TextStyle` sets
   bold, italic or monospace for the whole entry.
 
+### Colour parts of the text
+
+Set `LineHighlighter` to colour parts of an entry's text as the user types. The
+entry calls it with one line at a time, and it returns
+[`widget.StyleRun`](https://pkg.go.dev/github.com/belluikit/bellui/widget#StyleRun)
+values that together cover the line. This one colours quotations:
+
+{{< example file="widgets/highlight/main.go" region="highlight" >}}
+
+{{< example file="widgets/highlight/main.go" region="entry" >}}
+
+- A run can set a theme colour (`ColorName`) or a fixed one
+  (`ForegroundColor`), a background, bold, italic, an underline and a line
+  through the text.
+- The second value the function returns is passed back to it as `state` with
+  the next line, for a style that continues across lines. The first line gets 0.
+- A highlighted entry shows line numbers. `SuppressGutter` hides them.
+- `Direction` lets a run read in its own direction. With
+  `bellui.TextDirectionFirstStrong`, the run takes the direction of its first
+  letter. An Arabic quotation in an English sentence then reads right to left
+  with its punctuation at its own end, and the sentence around it stays in
+  place. Neighbouring runs with the same `Direction` read as one piece.
+
+To write code in, use the [code editor](/extensions/editor/) instead. It is
+built on `Entry` and comes with highlighters for several languages.
+
 ## Validation
 
 Set `Validator` to a function that returns an error for invalid text. A
