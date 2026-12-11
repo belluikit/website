@@ -1,0 +1,17 @@
+@proto """
+syntax = "proto3";
+package trades.v1;
+import "google/protobuf/timestamp.proto";
+
+message Trade {
+  string symbol = 1;
+  double price = 2;
+  int64 qty = 3;
+  bool open = 4;
+  google.protobuf.Timestamp at = 5;
+}
+"""
+@dataset trades.v1.Trade (symbol, price, qty, open, at)
+("ACME", 12.5, 10, true, 2026-12-11T09:30:00Z)
+("GLOBEX", 99, 3, false, 2026-12-11T09:45:00Z)
+("INITECH", 7.25, 120, true, )

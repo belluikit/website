@@ -1,6 +1,6 @@
 ---
 title: Tables
-description: A data grid with sorting, filtering, editing, pinned and grouped columns, row grouping, tree data, master-detail rows, row reordering, swipe actions, sparklines and export.
+description: A data grid with sorting, filtering, editing, pinned and grouped columns, row grouping, tree data, master-detail rows, row reordering, swipe actions, sparklines, and export to CSV, Excel, PDF and PXF.
 weight: 2
 ---
 
@@ -412,7 +412,7 @@ sorting, with formatted values:
 | `ExportTSV` | Tab-separated values |
 | `ExportExcel` | An `.xlsx` workbook |
 | `ExportPDF` | A paginated report: headers repeated on every page, columns scaled to fit, page numbers, an optional title. `PDFOptions` sets the paper size, orientation, font size and a row limit. |
-| `ExportPXF` | A typed PXF document with an embedded schema. Number columns need `ExportType` set. |
+| `ExportPXF` | A PXF file that carries its own schema, with the rows in a `@dataset`. See [PXF: rows with their schema](#pxf-rows-with-their-schema). |
 
 Each writes to an `io.Writer`, so you choose where the file goes.
 
@@ -435,6 +435,69 @@ A column's `Field` is looked up only in rows that are a `map[string]any`. For
 struct rows, set its `ValueGetter`. Don't set `KeepFormulas` for a file that
 someone may open in a spreadsheet app: a cell typed by a stranger could then run
 as a formula.
+
+### PXF: rows with their schema
+
+A CSV file holds only text, so whoever opens it has to guess which columns are
+numbers or dates. [PXF](https://protowire.org) is a text format for Protocol
+Buffer messages, and a PXF file can carry the description of its own data.
+`ExportPXF` writes both parts:
+
+- `@proto` holds the schema: a message type with one field per column.
+- `@dataset` holds the rows, as typed values in the order of those columns.
+
+Tell the grid what type each number column has, with `ExportType`:
+
+{{< example file="extensions/tables/pxfsave/main.go" region="grid" >}}
+
+Then export, with a name for the row's message type:
+
+{{< example file="extensions/tables/pxfsave/main.go" region="save" >}}
+
+This is the whole file it writes:
+
+{{< example file="extensions/tables/pxfsave/trades.pxf" lang="text" >}}
+
+- The price is `12.5`, not `$12.50`: a column with an `ExportType` exports its
+  value and ignores its `ValueFormatter`. Without an `ExportType`, a column with
+  a formatter exports the formatted text.
+- Text, boolean and date columns need no `ExportType`. Date values must be a
+  `time.Time`.
+- The grid never guesses a type or converts a value. A number column without an
+  `ExportType` or a `ValueFormatter`, or a value of another type, makes the
+  export return an error.
+- A `nil` value becomes an empty cell, as in the last row.
+- Each `Field` becomes a field name, so it must be made of letters, digits and
+  underscores, and not start with a digit.
+- Fields are numbered in the order the columns are shown, and a hidden column is
+  left out. If the user moves or hides columns, the schema in the next file
+  differs too, so read each file with the schema it carries.
+
+#### Open the file again
+
+The reader needs nothing but the file. This program shows any file written this
+way, and knows nothing about trades. It uses the PXF parser and a Protocol
+Buffer compiler, both in Go:
+
+```sh
+go get github.com/trendvidia/protowire-go github.com/trendvidia/protocompile
+```
+
+First, compile the schema inside the file:
+
+{{< example file="extensions/tables/pxfopen/main.go" region="schema" >}}
+
+Then read each row into a message of that type, and make a grid with one column
+per field:
+
+{{< example file="extensions/tables/pxfopen/main.go" region="open" >}}
+
+The field's type decides how its column draws, sorts and filters:
+
+{{< example file="extensions/tables/pxfopen/main.go" region="column" >}}
+
+An empty cell in a text, number or boolean column reads back as `""`, `0` or
+`false`. Only a date can be told apart from an empty cell, with `Has`.
 
 ## Touch screens
 

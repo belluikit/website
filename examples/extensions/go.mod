@@ -9,6 +9,9 @@ require (
 	github.com/belluikit/bellui/x/editor v1.16.0
 	github.com/belluikit/bellui/x/mmedia v1.16.0
 	github.com/belluikit/bellui/x/tables v1.16.0
+	github.com/trendvidia/protocompile v0.38.1
+	github.com/trendvidia/protowire-go v1.19.0
+	google.golang.org/protobuf v1.36.12
 )
 
 require (
@@ -50,14 +53,19 @@ require (
 	github.com/jsummers/gobmp v0.0.0-20230614200233-a9de23ed2e25 // indirect
 	github.com/nfnt/resize v0.0.0-20180221191011-83c6a9932646 // indirect
 	github.com/nicksnyder/go-i18n/v2 v2.5.1 // indirect
+	github.com/petermattis/goid v0.0.0-20260113132338-7c7de50cc741 // indirect
+	github.com/rivo/uniseg v0.4.7 // indirect
 	github.com/rymdport/portal v0.4.2 // indirect
 	github.com/stretchr/testify v1.12.1 // indirect
-	github.com/trendvidia/protowire-go v1.19.0 // indirect
+	github.com/tidwall/btree v1.8.2 // indirect
+	github.com/trendvidia/protos v0.1.4 // indirect
 	github.com/yuin/goldmark v1.8.5 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
+	golang.org/x/exp v0.0.0-20250911091902-df9299821621 // indirect
 	golang.org/x/image v0.44.0 // indirect
 	golang.org/x/net v0.57.0 // indirect
+	golang.org/x/sync v0.24.0 // indirect
 	golang.org/x/sys v0.47.0 // indirect
 	golang.org/x/text v0.40.0 // indirect
-	google.golang.org/protobuf v1.36.12 // indirect
+	google.golang.org/genproto/googleapis/api v0.0.0-20260807164820-c8921c73eeea // indirect
 )
