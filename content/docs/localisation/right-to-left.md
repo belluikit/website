@@ -1,6 +1,6 @@
 ---
 title: Right-to-left languages
-description: Translate an app into Arabic, Hebrew, Persian or Urdu, what Bellui mirrors for you, what it does not, fonts, and the limits of mixed-direction text.
+description: Translate an app into Arabic, Hebrew, Persian or Urdu, what Bellui mirrors for you, what it does not, fonts, and mixed-direction text.
 weight: 4
 ---
 
@@ -10,11 +10,9 @@ the right, labels on the right of their fields, the first item of a row on
 the right. Bellui does most of this for you, from the user's locale. This
 page covers what you still have to do as a translator, and what to check.
 
-{{< screenshot name="localisation-rtl" alt="An order form in Arabic. The back arrow and the title are on the right of the top bar and the arrow points right. Field labels are on the right of their fields, the check box is on the right of its label, and the Previous button is to the right of Next. The progress bar fills from the right. The line mixing Arabic with the Latin text Bellui 1.0 and the number 1024 shows its pieces in the wrong order." >}}
+{{< screenshot name="localisation-rtl" alt="An order form in Arabic. The back arrow and the title are on the right of the top bar and the arrow points right. Field labels are on the right of their fields, the check box is on the right of its label, and the Previous button is to the right of Next. The progress bar fills from the right. A line mixes Arabic with the Latin text Bellui 1.0 and the number 1024, and ends with its full stop on the left." >}}
 
-The screenshot is the example program further down. Most of it is right.
-The sentence under the check box is not: see
-[Mixed Arabic and Latin text](#mixed-arabic-and-latin-text).
+The screenshot is the example program further down.
 
 ## The direction comes from the locale
 
@@ -62,7 +60,7 @@ items of the text edit menu, in 15 languages. Arabic, Hebrew, Persian and
 Urdu are not among them. Your file can translate these messages, because
 Bellui looks them up the same way as yours: add the IDs from Bellui's
 English file,
-[`lang/translations/base.en.pxf`](https://github.com/belluikit/bellui/blob/v1.9.0/lang/translations/base.en.pxf),
+[`lang/translations/base.en.pxf`](https://github.com/belluikit/bellui/blob/{{% version %}}/lang/translations/base.en.pxf),
 to your own. The month names use IDs such as `march`, and the weekday
 initials at the top of the calendar use IDs such as `monday.narrow`. Each
 message you leave out shows in English.
@@ -124,12 +122,13 @@ setting: it comes from the text itself.
 
 The *base direction* of a paragraph decides where it starts and where
 neutral characters such as spaces and punctuation go. In Bellui it comes
-from the layout direction, not from the text. Bellui does not guess it from
-the first letter. In an Arabic app every label and entry starts on the
+from the layout direction, not from the text, unless you ask for that. In an
+Arabic app every label and entry starts on the
 right, even one holding English text. For a piece of text whose direction
 differs from the interface, set `Direction` in its
 [`bellui.TextStyle`](https://pkg.go.dev/github.com/belluikit/bellui#TextStyle)
-to `bellui.TextDirectionLTR` or `bellui.TextDirectionRTL`. `Language` in the
+to `bellui.TextDirectionLTR` or `bellui.TextDirectionRTL`, or to
+`bellui.TextDirectionFirstStrong` to take it from the text's first letter. `Language` in the
 same style overrides the language used for shaping, which selects
 language-specific letter forms where the font has them. Left empty, it
 follows the locale.
@@ -140,41 +139,21 @@ appears on screen, not through the characters in stored order.
 
 ### Mixed Arabic and Latin text
 
-{{< callout type="warning" >}}
-In Bellui v1.9.0, a line that mixes right-to-left text with Latin words,
-digits or punctuation is often drawn with its pieces in the wrong order. This
-affects labels, entries, rich text and `canvas.Text`.
-{{< /callout >}}
+A line can mix right-to-left text with Latin words, digits and punctuation.
+Bellui orders its pieces by the Unicode Bidirectional Algorithm, as browsers
+do. This holds for labels, entries, rich text and `canvas.Text`, and the cursor
+and the selection follow the same order.
 
-Bellui splits such a line into runs of one direction and shapes each run
-correctly. It then draws the runs from left to right in the order they are
-stored, instead of reordering them for reading. Each word is readable, but
-words land in the wrong place. In the right-to-left screenshot above:
+The order depends on the base direction, so the same text can look different in
+a right-to-left app. "Hello world!" in an Arabic app shows its exclamation mark
+on the left, because punctuation at the end of a line belongs to the paragraph,
+not to the English words. To keep such a line in its own direction, set its
+`Direction`:
 
-- The sentence "Order 1024 ships with Bellui 1.0 tomorrow." in Arabic starts
-  on the left instead of the right. The number 1024 sits on the wrong side of
-  the word before it, and the full stop is at the right-hand end instead of
-  the left.
-- The name "ليلى Haddad" in the entry shows Haddad on the right, with no
-  visible space between the two words.
-
-In a right-to-left app, a line ending in punctuation is enough:
-"مرحبا بالعالم!" shows the exclamation mark on the right of the sentence
-instead of the left. In a left-to-right app, an Arabic or Hebrew phrase
-inside English text is drawn correctly unless the phrase contains digits:
-"Hello ابجد هوز world" is right, "Order عدد 1024" shows the number on the
-wrong side. A line in a single direction, such as only Arabic or only Hebrew
-words and spaces, is always drawn correctly, as are the labels, buttons and
-title in the screenshot.
-
-Rich text is drawn right when each direction is a segment of its own: a
-`RichText` or `RichEntry` line made of several segments puts them in reading
-order. Mixed text inside one segment is drawn as in a label.
-
-Until this is fixed, check every translated string that contains a number, a
-Latin name or punctuation in the running app. Where you can, keep Latin text,
-such as a product name or an email address, in its own widget next to the
-Arabic one, since containers place their children in the right order.
+- `bellui.TextDirectionLTR` when you know the text is left to right.
+- `bellui.TextDirectionFirstStrong` when the text comes from users or data. It
+  takes the direction of its first letter. See
+  [Text direction](/docs/theming/right-to-left/#text-direction).
 
 ## What mirrors
 
@@ -220,6 +199,10 @@ Under a right-to-left layout, Bellui mirrors:
   points right. Among them are back and next, reply and forward, send, undo
   and redo, copy, login and logout, help, list and the volume icons. The list
   is on [Icons](/docs/theming/icons/#directional-icons).
+- **The date picker.** The week runs from the right, and the previous-month
+  button is on the right.
+- **Charts.** The title, legend, buttons and tooltip of an
+  [`x/charts`](/extensions/charts/) chart are mirrored.
 - **Keyboard.** Tab moves focus through each row from right to left. In a
   `Select`, a `GridWrap` and a `Table`, the left and right arrow keys swap.
   On a slider, the Left arrow raises the value. In a tree, Left opens a
@@ -236,6 +219,12 @@ each one you use:
 - **All other icons**: media controls such as play, fast forward and skip,
   and every icon or image you supply. Mirror your own artwork yourself when
   it points in a reading direction.
+- **A chart's plot.** The plot, the axes and their labels stay left to right.
+- **Code.** The [code editor](/extensions/editor/) keeps its lines, gutter and
+  scroll bar left to right. A string or comment written in Arabic or Hebrew
+  reads right to left inside its line.
+- **Times.** The time and the clock dial in the time picker read the same in
+  both directions.
 - **Your own layouts and drawings.** Objects you position yourself, in a
   custom layout or a container without a layout, stay where you put them.
   [Custom layouts](/docs/theming/right-to-left/#custom-layouts) explains how

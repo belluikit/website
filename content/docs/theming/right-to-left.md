@@ -57,8 +57,18 @@ change. Scopes can be nested, and the innermost one wins. `DirectionAuto`
 makes a scope inherit the direction around it. To change a scope's direction
 later, call its `SetDirection` method.
 
-A pop-up you show yourself with `widget.PopUp` keeps its window's direction.
-Wrap its content in a `DirectionScope` when it needs another.
+Overlays you show yourself sit outside the scope, so they keep their window's
+direction until you give them another:
+
+- **Pop-ups:** call
+  [`widget.InheritDirection(popUp, opener)`](https://pkg.go.dev/github.com/belluikit/bellui/widget#InheritDirection)
+  before each `Show`. The pop-up takes the direction its opener sits in.
+- **Dialogs and toasts** have a `SetDirection` method. A file dialog's reaches
+  only the dialog Bellui draws, not the platform's own.
+- **`BottomSheet`, `SideSheet` and `NavigationDrawer`** have a `Direction`
+  field.
+- **Pickers** shown with a function have a variant that takes a direction, such
+  as `ShowDatePickerWithDirection`.
 
 A single window can also have its own direction. Its canvas has an optional
 `SetDirection(bellui.Direction)` method, which you reach with a type
@@ -95,10 +105,20 @@ Left at its default, it follows the layout direction. Set it to
 differs from the interface, such as a Hebrew quotation in an English
 document.
 
+When you don't know the language in advance, such as a chat message or a song
+title, set it to `bellui.TextDirectionFirstStrong`. Each paragraph then takes
+its direction from its first letter, and its alignment follows: an Arabic line
+in an English app starts at the right edge.
+
+A `TextStyle` does not reach the text that a button, a chip, a card or a tab
+draws itself. For those, wrap the widget in a scope:
+`container.NewDirectionScope(obj, bellui.TextDirectionFirstStrong)`. It leaves
+the layout alone and applies only to the text inside.
+
 The direction only sets the base order of runs and neutral characters such
 as punctuation. Arabic letter joining comes from the text itself and does
 not depend on it. `Language` in the same style overrides the language used
-for shaping; left empty, it follows the locale. For the limits of mixed
+for shaping; left empty, it follows the locale. For lines that mix
 right-to-left and left-to-right text, see
 [Mixed Arabic and Latin text](/docs/localisation/right-to-left/#mixed-arabic-and-latin-text).
 

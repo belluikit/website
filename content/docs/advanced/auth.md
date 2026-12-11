@@ -6,8 +6,8 @@ weight: 1
 
 The [`auth`](https://pkg.go.dev/github.com/belluikit/bellui/auth) package signs
 a user in through their identity provider. On a desktop it uses the browser
-they already use. On iOS and Android it uses the platform's own sign-in for
-Apple and Google (see [On phones](#on-phones)). It returns the user's name,
+they already use. On iOS and Android it uses the platform's own sign-in or a
+browser sheet over the app (see [On phones](#on-phones)). It returns the user's name,
 email and tokens. The
 [`widget.AuthButton`](https://pkg.go.dev/github.com/belluikit/bellui/widget#AuthButton)
 wraps the whole flow in a branded button.
@@ -84,7 +84,8 @@ For every provider except GitHub, the package also:
 
 - reads the provider's discovery document from
   `<issuer>/.well-known/openid-configuration`, and rejects it if the issuer
-  inside does not match the one you asked for;
+  inside does not match the one you asked for. The issuer and the endpoints
+  must be `https`; plain `http` works only for a server on the same machine;
 - verifies the ID token's signature against the provider's published keys,
   and checks its issuer, audience (your client ID), expiry and nonce.
 
@@ -121,15 +122,20 @@ makes a random one and checks it itself.
 ## On phones
 
 On iOS and Android there is no loopback redirect the providers accept, so
-`Authenticate` and the button use the platform's own sign-in instead:
+`Authenticate` uses the platform's own sign-in or a browser sheet instead:
 
 | Provider | Platform | What it shows | `ClientID` |
 | --- | --- | --- | --- |
 | `apple` | iOS | the Sign in with Apple sheet | optional: without one, the token's audience must be the app's bundle ID |
 | `google` | Android | Credential Manager | your Web client ID |
 | `google` | iOS | Google's sign-in page in an `ASWebAuthenticationSession` | your iOS client ID |
+| `apple` | Android | Apple's sign-in page in a Custom Tab | your Services ID |
+| `microsoft`, `okta`, `keycloak`, `custom` | iOS | the provider's page in an `ASWebAuthenticationSession` | your client ID |
+| `microsoft`, `okta`, `keycloak`, `custom` | Android | the provider's page in a Custom Tab | your client ID |
 
-Every other provider returns an error on phones. The ID token is checked as
+The last three rows also need `OIDCConfig.RedirectURI`, described
+[below](#where-the-browser-returns). `AuthButton` has no field for it, so call
+`Authenticate` for them. `github` returns an error on phones. The ID token is checked as
 on a desktop: its signature against the provider's published keys, then its
 issuer, audience, expiry and nonce.
 
@@ -171,6 +177,34 @@ Each flow needs something from the app:
   [Mobile](/docs/platforms/mobile/#android-libraries).
 - **Google on iOS** redirects to the reversed client ID, the
   `com.googleusercontent.apps.<id>` scheme of your iOS client ID.
+
+### Where the browser returns
+
+A provider whose page opens in the browser needs an address to send the user
+back to. Set it in `OIDCConfig.RedirectURI`, and register the same address with
+the provider. Your app's own URL handler never sees it: `Authenticate` takes
+it. Plain `http` is refused. A desktop ignores the field.
+
+For Microsoft, Okta, Keycloak and custom providers, use one of these:
+
+- **A URL in a scheme your app owns**, such as
+  `com.example.app:/oauth2redirect`. On Android the scheme must also be in
+  `url_schemes` in your [manifest](/docs/packaging/metadata/).
+- **An `https` URL on a domain associated with your app**, such as
+  `https://example.com/auth/callback`. The browser catches the redirect, so the
+  domain never serves that page.
+  - iOS needs iOS 17.4 or later, and `webcredentials:example.com` in the app's
+    associated domains in `ios/Entitlements.plist`. The domain's
+    `apple-app-site-association` file must list the app under `webcredentials`.
+  - Android needs Chrome 137 or later as the default browser. The domain's
+    `assetlinks.json` file must name the app and its signing key.
+
+**Apple on Android** is different. `RedirectURI` is the `https` page you
+registered as the return URL of your Services ID. Apple sends its answer to
+that page, and the page passes it on to the app. Host
+[`auth/apple_return.html`](https://github.com/belluikit/bellui/blob/{{% version %}}/auth/apple_return.html)
+there, with its `APP_URL` set to a URL in one of your app's `url_schemes`. This
+sign-in gives no email and no name.
 
 ## Remembering the user
 

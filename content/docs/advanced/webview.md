@@ -105,8 +105,8 @@ page:
 
 - [`TrustOrigins(...)`](https://pkg.go.dev/github.com/belluikit/bellui/webview#TrustOrigins)
   accepts exact origins, such as `"https://example.com"`. Use `OriginOpaque`
-  for `data:` URLs and `about:blank`, and `"file://"` for files loaded from
-  disk.
+  for `data:` URLs, `about:blank` and pages with a custom scheme
+  (`app://…`), and `"file://"` for files loaded from disk.
 - `TrustAllOrigins()` accepts anything. Use it only when the view can never
   show content you did not write.
 - A nil policy accepts nothing.
@@ -176,11 +176,20 @@ it runs, so hand slow work to a goroutine and send the answer later with
 
 ## Platform differences
 
-- **Web:** the bridge, `Eval` and `Call` reach same-origin content only.
+- **Web:** the bridge, `Eval` and `Call` reach same-origin pages and content
+  shown with `LoadHTML`, nothing else.
   `OnNavigate` sees only navigations the app starts, and `CanGoBack` is
   always false.
+- **Web:** `LoadHTML` content runs in a sandboxed frame. Its origin is always
+  `OriginOpaque`, so it cannot reach your app's page, storage or cookies. A
+  base URL still resolves its relative links. To show HTML that must run as
+  your app, serve it and use `LoadURL`.
 - **Web and Android:** the bridge is added when the page loads, so the page's
-  first lines may run before `window.bellui` exists.
+  first lines may run before `window.bellui` exists. On the web, `LoadHTML`
+  content has it from the start.
+- **Android:** package the app with a `bellui` command of v1.14.0 or later. An
+  older one leaves out the code the bridge needs, so the page gets no bridge
+  and the app logs why.
 - **Android and Windows:** a script that throws reports a null result, not an
   error. For the same reason, a `view.Call` to a page that has no bridge
   waits until the view is destroyed instead of failing at once.
@@ -202,7 +211,7 @@ it.
 
 On Linux your app carries Chromium. `bellui package` places the pinned CEF
 files in a `cef` folder next to your binary, and the app finds them there at
-run time. The `bellui` command v1.9.0 bundles CEF 156.0.30, which is Chromium
+run time. The `bellui` command v1.16.0 bundles CEF 156.0.30, which is Chromium
 156.0.8078.96, and checks the files against their published checksums. The
 `BELLUI_CEF_DIR` environment variable points it somewhere else. A binary
 started without the files leaves the view blank and logs `ErrRuntimeMissing`.
@@ -236,7 +245,7 @@ update lands, rebuild and re-package your app against a current Bellui release
 and ship it to your users. An app packaged months ago still carries the
 Chromium of that time. The Bellui project's update policy for the pinned
 version is in
-[CEF-MAINTENANCE.md](https://github.com/belluikit/bellui/blob/v1.9.0/docs/CEF-MAINTENANCE.md).
+[CEF-MAINTENANCE.md](https://github.com/belluikit/bellui/blob/{{% version %}}/docs/CEF-MAINTENANCE.md).
 {{< /callout >}}
 
 Browsing data (cookies, local storage and the HTTP cache) is kept between runs,

@@ -8,8 +8,8 @@ weight: 4
 
 ## The bundled fonts
 
-Bellui compiles its fonts into your app, so text looks the same on every
-platform:
+Bellui compiles its text and symbol fonts into your app, so text looks the
+same on every platform:
 
 | Text | Font |
 | --- | --- |
@@ -17,12 +17,24 @@ platform:
 | Monospace (regular, italic, bold, bold italic) | Office Code Pro |
 | Text with `Symbol` set in its style | Inter Symbols |
 | Symbol fallback (arrows, ✓, ⌘, maths and punctuation gaps) | subsets of Noto Sans Symbols, Symbols 2, Punctuation and Math |
-| Emoji | EmojiOne Color |
 
 When a font has no glyph for a character, Bellui looks in fallback fonts
 before it tries the system's fonts. The symbol subsets are such fallbacks:
 they keep symbols the same size on every platform. Chinese, Japanese and
 Korean are not in the bundled set; see [Other scripts](#other-scripts) below.
+
+## Emoji
+
+Emoji are drawn with the platform's own colour emoji font: Apple Color Emoji on
+macOS and iOS, Segoe UI Emoji on Windows, and usually Noto Color Emoji on Linux
+and Android. So they look native, and they look different on each platform. A
+Linux system with no emoji font cannot draw them.
+
+A web build cannot reach the system's fonts, so it carries an emoji font,
+EmojiOne Color. To use that font on every platform, build with
+`-tags bundled_emoji`, which adds about 4.1 MiB. To use an emoji font of your
+own instead, register it with
+[`bellui.RegisterFontFallback`](https://pkg.go.dev/github.com/belluikit/bellui#RegisterFontFallback).
 
 Each character is drawn as text or as emoji by its default in Unicode.
 Symbols meant to look like text, such as ✔ ⚠ ❤ ▶ and the arrows, are drawn
@@ -33,9 +45,11 @@ the colour emoji ("❤\uFE0F" in Go), and U+FE0E asks for the plain text glyph.
 A text-style symbol that no bundled text font has, such as 🖥 or 🗑, is still
 drawn as emoji.
 
-Two build tags leave fonts out to make the binary smaller:
-`-tags no_emoji` drops the emoji font, and `-tags no_symbols` drops the
-symbol subsets (about 390 KB).
+Two build tags leave fonts out to make the app smaller. `-tags no_symbols`
+drops the symbol subsets (about 390 KB). `-tags no_emoji` drops the emoji font
+from a web build (about 4.1 MiB), and changes nothing on other platforms. See
+[Making an app smaller](https://github.com/belluikit/bellui/blob/{{% version %}}/docs/binary-size.md)
+for what each one costs.
 
 ## Text styles
 

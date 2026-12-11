@@ -35,11 +35,35 @@ fails if a page names a missing file or an example is shown nowhere. Do not
 paste Go code into a page by hand: it will stop compiling and nobody will
 notice. Shell commands and other languages are fine inline.
 
-When bellui is released, bump the pin and rerun the check:
+## Versions come from the pins
+
+Install commands and links into the bellui source do not name a version. They
+use the `version` shortcode, which reads it from `examples/go.mod` and
+`examples/extensions/go.mod` when the site is built:
+
+```
+go get github.com/belluikit/bellui@{{% version %}}
+go get github.com/belluikit/bellui/x/dag@{{% version "bellui/x/dag" %}}
+```
+
+So the site always names the version its examples compile against. The build
+fails if the two files pin different versions of the toolkit.
+
+When bellui is released, bump both modules and rerun the check:
 
 ```sh
-cd examples && go get github.com/belluikit/bellui@<version> && go mod tidy
+v=<version>
+(cd examples && go get github.com/belluikit/bellui@$v && go mod tidy)
+(cd examples/extensions && go get github.com/belluikit/bellui@$v \
+  github.com/belluikit/bellui/x/charts@$v github.com/belluikit/bellui/x/dag@$v \
+  github.com/belluikit/bellui/x/editor@$v github.com/belluikit/bellui/x/mmedia@$v \
+  github.com/belluikit/bellui/x/tables@$v && go mod tidy)
+scripts/check-examples.sh
 ```
+
+Then read the changelog for what the pages say about behaviour. Write a version
+by hand only for a fact that belongs to that version ("Before v1.16.0, …"), so
+that a bump does not change it.
 
 How pages are written is in [WRITING.md](WRITING.md).
 

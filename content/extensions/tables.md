@@ -18,7 +18,7 @@ from code.
 ## Install
 
 ```sh
-go get github.com/belluikit/bellui/x/tables@v1.9.0
+go get github.com/belluikit/bellui/x/tables@{{% version "bellui/x/tables" %}}
 ```
 
 ## A first grid
@@ -128,6 +128,11 @@ screen positions, so they stay correct after the user sorts or filters.
 a row) report clicks and activation. A tap on a row's checkbox is not reported
 to `OnCellClicked`.
 
+While `OnCellClicked` is set, the grid shows that its rows take taps. A press
+shows across the whole row. On the desktop, the row under the mouse is tinted
+and the cursor over it is a pointer. If only some cells do something, such as
+a column of delete icons, set `GridOptions.HideTapFeedback` to turn this off.
+
 The arrow keys move the keyboard cursor, and the grid outlines the cursor's
 cell while it has keyboard focus. Tab moves to the next cell and Shift+Tab to
 the previous one, wrapping from row to row, as in a spreadsheet. To leave the
@@ -216,13 +221,15 @@ so the columns do not move sideways when the list grows longer than the grid.
 If you change `ColumnDefs` after the grid is built, call `ResolveColumns`. A
 column whose def now asks for a different width gets it. A width the user
 dragged the column to is kept, and so is a width restored by `SetGridState`
-that differs from the def's.
+that differs from the def's. The columns also keep the order the user moved
+them to, unless `ColumnDefs` lists them in a new order: then the new order
+wins.
 
-`GetGridState` returns the column widths, order, pinning and visibility, and
-the sort, as a JSON-tagged struct. Save it and pass it to `SetGridState` the
-next time the grid opens. `SetGridState` restores the widths, pinning,
-visibility and sort, but not the column order, and neither call saves the
-page.
+`GetGridState` returns the column widths, order, pinning and visibility, the
+sort and the page, as a JSON-tagged struct. Save it and pass it to
+`SetGridState` the next time the grid opens to restore all of them. A column
+the saved state does not name keeps its place among the others, and a saved
+page past the last shows the last.
 
 ## Grouping, pivots and tree data
 
@@ -392,6 +399,11 @@ sorting, with formatted values:
 | `ExportPXF` | A typed PXF document with an embedded schema. Number columns need `ExportType` set. |
 
 Each writes to an `io.Writer`, so you choose where the file goes.
+
+`ExportCSV` and `ExportTSV` put a `'` before a text cell that starts with `=`,
+`+`, `-`, `@`, a tab or a carriage return. A spreadsheet app then shows the
+cell as text instead of running it as a formula. Numbers are written as they
+are.
 
 ## Touch screens
 
