@@ -68,24 +68,24 @@ description: A cross-platform Go UI toolkit with Material Design 3 widgets and W
     subtitle="Line, bar, scatter, pie, financial, hierarchical, 3D and geographic charts, with zoom, tooltips and animation."
     link="extensions/charts/"
     image="images/gallery/charts-light.png"
-    imageClass="hx:top-[40%] hx:left-[24px] hx:w-[180%] hx:sm:w-[110%] hx:dark:opacity-80"
-    class="hx:aspect-auto hx:md:aspect-[1.1/1] hx:max-md:min-h-[340px]"
+    imageClass="bellui-card-shot"
+    class="bellui-card"
   >}}
   {{< hextra/feature-card
     title="Data grid"
     subtitle="A spreadsheet-class table: virtual scrolling, sorting, filtering, editing, pinned columns, grouping and sparklines."
     link="extensions/tables/"
     image="images/gallery/data-grid-light.png"
-    imageClass="hx:top-[40%] hx:left-[24px] hx:w-[180%] hx:sm:w-[110%] hx:dark:opacity-80"
-    class="hx:aspect-auto hx:md:aspect-[1.1/1] hx:max-md:min-h-[340px]"
+    imageClass="bellui-card-shot"
+    class="bellui-card"
   >}}
   {{< hextra/feature-card
     title="Code editor"
     subtitle="Syntax highlighting, a gutter with line numbers, breakpoints and diagnostics, folding, find, completion and hover."
     link="extensions/editor/"
     image="images/gallery/code-editor-light.png"
-    imageClass="hx:top-[40%] hx:left-[24px] hx:w-[180%] hx:sm:w-[110%] hx:dark:opacity-80"
-    class="hx:aspect-auto hx:md:aspect-[1.1/1] hx:max-md:min-h-[340px]"
+    imageClass="bellui-card-shot"
+    class="bellui-card"
   >}}
   {{< hextra/feature-card
     title="Graphs"
