@@ -16,14 +16,6 @@ import (
 	"github.com/belluikit/bellui/x/tables/export"
 )
 
-//docs:start rows
-// gridRows gives the export package the rows the grid shows.
-type gridRows struct{ *tables.DataGrid }
-
-func (g gridRows) RowData(displayRow int) any { return g.DisplayRowData(displayRow) }
-
-//docs:end rows
-
 func main() {
 	a := app.New()
 	w := a.NewWindow("Export")
@@ -70,13 +62,8 @@ func main() {
 
 	//docs:start raw
 	raw := widget.NewButton("CSV for a program", func() {
-		columns := []export.Column{
-			{Header: "item", Field: "item"},
-			{Header: "qty", Field: "qty"},
-		}
 		save("stock-raw.csv", func(b *bytes.Buffer) error {
-			return export.CSVWithOptions(b, columns, gridRows{grid},
-				export.DelimitedOptions{KeepFormulas: true})
+			return api.ExportCSVWithOptions(b, export.DelimitedOptions{KeepFormulas: true})
 		})
 	})
 	//docs:end raw

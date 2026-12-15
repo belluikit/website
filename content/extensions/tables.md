@@ -421,20 +421,16 @@ Each writes to an `io.Writer`, so you choose where the file goes.
 cell as text instead of running it as a formula. Numbers are written as they
 are.
 
-For a file that another program reads, you may want those cells unchanged. The
+For a file that another program reads, you may want those cells unchanged.
+`ExportCSVWithOptions` and `ExportTSVWithOptions` take the
 [`export`](https://pkg.go.dev/github.com/belluikit/bellui/x/tables/export)
-package's `CSVWithOptions` and `TSVWithOptions` take a `KeepFormulas` option.
-They need the columns and the rows from you. A small type passes on the rows
-the grid shows:
-
-{{< example file="extensions/tables/export/main.go" region="rows" >}}
+package's `DelimitedOptions`, whose `KeepFormulas` leaves them as they are. Like
+`ExportCSV`, they write the rows and columns the grid shows:
 
 {{< example file="extensions/tables/export/main.go" region="raw" >}}
 
-A column's `Field` is looked up only in rows that are a `map[string]any`. For
-struct rows, set its `ValueGetter`. Don't set `KeepFormulas` for a file that
-someone may open in a spreadsheet app: a cell typed by a stranger could then run
-as a formula.
+Don't set `KeepFormulas` for a file that someone may open in a spreadsheet app:
+a cell typed by a stranger could then run as a formula.
 
 ### PXF: rows with their schema
 
