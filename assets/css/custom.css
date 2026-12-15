@@ -160,3 +160,26 @@ article[class*="min-h-"] {
 .bellui-ad:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
   display: none;
 }
+
+/* The extension cards on the home page show their whole screenshot below the
+   text. Hextra places a card's image absolutely, wider than the card and
+   partly outside it, so the screenshots were cut off. Each image gets a box of
+   the same shape, so the cards line up; a screenshot of another shape is
+   shown whole inside it. */
+.hextra-feature-card.bellui-card {
+  display: flex;
+  flex-direction: column;
+}
+.hextra-feature-card img.bellui-card-shot {
+  position: static;
+  display: block;
+  width: calc(100% - 3rem);
+  height: auto;
+  aspect-ratio: 1.72;
+  object-fit: contain;
+  object-position: center bottom;
+  margin: auto 1.5rem 1.5rem;
+}
+html.dark .hextra-feature-card img.bellui-card-shot {
+  opacity: 0.8;
+}
