@@ -40,8 +40,10 @@ If the user must pick from a fixed list and may not type their own value, use
 - `SetText` replaces the text and clears the undo history. `Text` holds the
   current text. `SetText` and `SetPlaceHolder` are safe to call from any
   goroutine.
-- `Undo()` and `Redo()` step through the edit history; the usual keyboard
-  shortcuts work too.
+- `Undo()` and `Redo()` step through the edit history. So do the keys: Cmd+Z
+  undoes on a Mac, and Shift+Cmd+Z or Cmd+Y redoes. Elsewhere it is Ctrl+Z,
+  and Shift+Ctrl+Z or Ctrl+Y. Letters typed in one go are one step; a paste,
+  or typing after leaving the field and coming back, starts a new one.
 
 With a mouse, a drag over the text selects it. On a phone or tablet, a finger
 drag scrolls instead, as in native text fields: a multi-line entry scrolls its
@@ -61,12 +63,20 @@ selection) or moves the selection handles.
   disables its action item too, if the action item can be disabled, and
   `Enable` turns it back on.
 - **Password.** `NewPasswordEntry` hides the characters and adds a button that
-  reveals them. Screen readers are never given the text.
+  reveals them. They are hidden again when the user leaves the field, switches
+  to another window or puts the app in the background, and only one password
+  field shows its text at a time. On a phone or tablet, and in a mobile
+  browser, the field asks for the keyboard meant for passwords, which suggests
+  nothing and learns nothing, whether the text is hidden or shown. Screen
+  readers are never given the text.
 - **Multi-line.** `NewMultiLineEntry` accepts new lines. Set `Wrapping` to
   `bellui.TextWrapWord` to wrap long lines, and `SetMinRowsVisible(n)` to
   make it at least `n` rows tall (3 by default).
 - **Read-only.** `ReadOnly = true` stops editing but keeps the normal look,
-  and the user can still focus, select and copy the text. `Disable()` instead
+  and the user can still focus, select and copy the text. Focusing it opens no
+  on-screen keyboard. Undo, Redo, Cut, and the buttons and pop-ups of the
+  entry variants (the clear button, the calendar, the drop-down) don't change
+  it either. `RichEntry` and `SearchSelect` have `ReadOnly` too. `Disable()` instead
   stops editing and draws the entry in the disabled style. The user can still
   select and copy its text, but Tab skips it, and on a phone or tablet it
   shows no keyboard.
@@ -164,7 +174,10 @@ For a number the user nudges up and down, see [SpinBox](../selection/#spinbox).
 - [`SearchSelect`](https://pkg.go.dev/github.com/belluikit/bellui/widget#SearchSelect)
   looks like a `Select`. Tapping it opens a pop-up with a search box that
   filters the options. `Preferred` options are listed first, above a divider.
-  `ClearSelected` empties the choice.
+  `ClearSelected` empties the choice. From the keyboard, Tab reaches it, and
+  Space, Up or Down opens the list. While the user types in the search box, Up
+  and Down move through the options and Return picks one. A read-only
+  `SearchSelect` doesn't open its list; `SetSelected` still sets the value.
 
 {{< example file="widgets/special-entry/main.go" region="search" >}}
 

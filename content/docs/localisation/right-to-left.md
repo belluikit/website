@@ -39,6 +39,10 @@ with it:
   direction, for example to test your layout before you have translations.
   [Right-to-left layout](/docs/theming/right-to-left/) in the Theming section
   covers it, and how to keep one part of a window in a fixed direction.
+- On Android, the "Force RTL layout direction" developer option mirrors the
+  app as it does native apps, whatever the language, and switching it applies
+  at once. It is a quick way to check a layout on a phone.
+  `SetLayoutDirection` still wins over it.
 
 {{< callout type="warning" >}}
 The direction follows the locale, not your translations. A user whose system

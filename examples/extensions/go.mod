@@ -3,12 +3,12 @@ module github.com/belluikit/website/examples/extensions
 go 1.26.2
 
 require (
-	github.com/belluikit/bellui v1.16.0
-	github.com/belluikit/bellui/x/charts v1.16.0
-	github.com/belluikit/bellui/x/dag v1.16.0
-	github.com/belluikit/bellui/x/editor v1.16.0
-	github.com/belluikit/bellui/x/mmedia v1.16.0
-	github.com/belluikit/bellui/x/tables v1.16.0
+	github.com/belluikit/bellui v1.17.1
+	github.com/belluikit/bellui/x/charts v1.17.1
+	github.com/belluikit/bellui/x/dag v1.17.1
+	github.com/belluikit/bellui/x/editor v1.17.1
+	github.com/belluikit/bellui/x/mmedia v1.17.1
+	github.com/belluikit/bellui/x/tables v1.17.1
 	github.com/trendvidia/protocompile v0.38.1
 	github.com/trendvidia/protowire-go v1.19.0
 	google.golang.org/protobuf v1.36.12
@@ -35,8 +35,8 @@ require (
 	github.com/belluikit/oto/v3 v3.6.0-bellui.1 // indirect
 	github.com/belluikit/systray v1.12.2 // indirect
 	github.com/belluikit/typesetting v0.5.0 // indirect
-	github.com/belluikit/webgpu v1.2.4 // indirect
-	github.com/belluikit/webgpu/libs-android v0.0.0-20261111082704-bbaa548a1d45 // indirect
+	github.com/belluikit/webgpu v1.2.5 // indirect
+	github.com/belluikit/webgpu/libs-android v0.0.0-20261213033234-95c5194a77d8 // indirect
 	github.com/belluikit/webgpu/libs-darwin v0.0.0-20261111082641-092cb90d718e // indirect
 	github.com/belluikit/webgpu/libs-ios v0.0.0-20261111082643-f4adf07a4281 // indirect
 	github.com/belluikit/webgpu/libs-linux v0.0.0-20261111082701-57a52ab65675 // indirect
@@ -63,9 +63,9 @@ require (
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
 	golang.org/x/exp v0.0.0-20250911091902-df9299821621 // indirect
 	golang.org/x/image v0.44.0 // indirect
-	golang.org/x/net v0.57.0 // indirect
-	golang.org/x/sync v0.24.0 // indirect
-	golang.org/x/sys v0.47.0 // indirect
-	golang.org/x/text v0.40.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
 	google.golang.org/genproto/googleapis/api v0.0.0-20260807164820-c8921c73eeea // indirect
 )

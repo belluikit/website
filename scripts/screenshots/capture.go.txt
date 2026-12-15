@@ -14,8 +14,9 @@
 // the gallery stores that choice in its preferences and restores it at
 // startup, and the site's captures use the default theme.
 // SHOTS_SIZE resizes the window first (the current set uses 900x650 for the
-// pages above, 1124x650 for Charts and Data Grid, and 1167x682 for Code
-// Editor, Theme and Typography). Run one variant per process, as above.
+// pages above, 1124x650 for Data Grid, 1124x860 for Charts, whose first row
+// of charts is 760 points tall, and 1167x682 for Code Editor, Theme and
+// Typography). Run one variant per process, as above.
 // Before v1.3.0, x/charts charts kept the colours they were first drawn in
 // when the variant changed (belluikit/bellui#1381).
 
