@@ -96,7 +96,7 @@ that on a display at 1x. A Retina display already doubles, so there set
 `BELLUI_SCALE=1` for the gallery hook, and run `shoot.sh` with `SHOT_SCALE=1`;
 otherwise the images come out at four times the size. A window larger than
 the display is shrunk to fit it, so capture on a display with room for the
-largest window (1167x682 points).
+largest window (1167x682 points, and 860 points tall for Charts).
 
 Each variant is captured by its own run of the app, started with
 `BELLUI_THEME=light` or `BELLUI_THEME=dark`, rather than by switching the
