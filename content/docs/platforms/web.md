@@ -140,6 +140,11 @@ with `-tags gl`.
 - **Storage.** [Preferences](/docs/storage/preferences/) are kept in the
   browser's `localStorage`, and [app storage](/docs/storage/app-storage/) in
   IndexedDB.
+- **Clipboard.** Copy, Cut and Paste use the browser's clipboard, and the
+  browser may ask the user before a page reads it. Browsers give a clipboard
+  only to a secure page. On a plain-http page, which only a WebGL build can run
+  on, Copy and Cut still work, but Paste gets nothing and logs why. Before
+  v1.17.1, Copy, Cut or Paste ended the app on such a page.
 - **No desktop extras.** There is no system tray and there are no global
   shortcuts.
 

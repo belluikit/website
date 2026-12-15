@@ -7,7 +7,9 @@ weight: 1
 Every platform needs:
 
 - **Go 1.26.2 or later.** Bellui and the `bellui` command both need it. Check
-  with `go version`.
+  with `go version`. Build the apps you ship with Go 1.27.5 or later, or
+  1.26.12 or later on Go 1.26. Older releases have a bug in Go's own
+  `net/http`, where one long web address can stall a request (GO-2026-7051).
 - **A C compiler**, because Bellui uses cgo for the native window system and
   GPU code. `CGO_ENABLED` must not be `0`.
 
